@@ -137,6 +137,62 @@ struct ReminderRow: View {
     }
 }
 
+/// One maintenance type with when it is next due, for the vehicle's maintenance list.
+struct MaintenanceItemRow: View {
+    let item: ReminderEngine.Item
+
+    var body: some View {
+        if let reminder = item.reminder {
+            if reminder.isCheckOnly {
+                row(icon: "magnifyingglass.circle.fill", color: .orange, status: "確認の時期です", detail: lastDoneText)
+            } else {
+                switch reminder.level {
+                case .overdue:
+                    row(icon: "exclamationmark.circle.fill", color: .red, status: reminder.remainingText, detail: dueText(reminder))
+                case .soon:
+                    row(icon: "clock.fill", color: .orange, status: reminder.remainingText, detail: dueText(reminder))
+                case .ok:
+                    row(icon: "checkmark.circle", color: .green, status: reminder.remainingText, detail: dueText(reminder))
+                }
+            }
+        } else if item.lastDone == nil {
+            row(icon: "circle.dashed", color: .secondary, status: "記録なし", detail: intervalText)
+        } else if let nextCheck = item.nextCheck {
+            row(icon: "checkmark.circle", color: .green, status: "次の確認 \(Day.format(nextCheck))", detail: lastDoneText)
+        } else {
+            row(icon: "minus.circle", color: .secondary, status: item.type.intervalLabel, detail: lastDoneText)
+        }
+    }
+
+    /// "5,000km / 6ヶ月ごと"; labels that are not an interval are shown as they are.
+    private var intervalText: String {
+        let type = item.type
+        guard !type.isCheckOnly, type.intervalKm != nil || type.intervalMonths != nil else { return type.intervalLabel }
+        return type.intervalLabel + "ごと"
+    }
+
+    private var lastDoneText: String? {
+        item.lastDone.map { "前回 \(Day.format($0.date)) ・ \($0.odometer.grouped) km" }
+    }
+
+    private func dueText(_ reminder: Reminder) -> String? {
+        let parts = [reminder.dueByKm.map { "\($0.grouped) km" }, reminder.dueByDate.map(Day.format)].compactMap { $0 }
+        return parts.isEmpty ? nil : "次回 " + parts.joined(separator: " ・ ")
+    }
+
+    private func row(icon: String, color: Color, status: String, detail: String?) -> some View {
+        HStack(spacing: 12) {
+            Image(systemName: icon).foregroundStyle(color).font(.title3).frame(width: 28).accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(item.type.name)
+                Text(status).font(.subheadline).foregroundStyle(item.lastDone == nil ? .secondary : .primary)
+                if let detail { Text(detail).font(.footnote).foregroundStyle(.secondary) }
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
 private extension [String] {
     var joinedOrNil: String? { isEmpty ? nil : joined(separator: " ・ ") }
 }

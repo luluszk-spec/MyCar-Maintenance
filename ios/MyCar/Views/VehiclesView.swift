@@ -87,9 +87,17 @@ struct VehicleDetailView: View {
                 }
             }
 
-            let reminders = vehicle.reminders(types: types)
-            if !reminders.isEmpty {
-                Section("次回の目安") { ForEach(reminders) { ReminderRow(reminder: $0) } }
+            let items = vehicle.maintenanceItems(types: types)
+            if !items.isEmpty {
+                let unrecorded = items.filter { $0.lastDone == nil }
+                Section("メンテナンス項目") {
+                    ForEach(items.filter { $0.lastDone != nil }) { MaintenanceItemRow(item: $0) }
+                    if !unrecorded.isEmpty {
+                        DisclosureGroup("記録のない項目 \(unrecorded.count)件") {
+                            ForEach(unrecorded) { MaintenanceItemRow(item: $0) }
+                        }
+                    }
+                }
             }
 
             Section("整備履歴") {
