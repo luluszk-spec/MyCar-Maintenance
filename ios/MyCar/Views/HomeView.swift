@@ -1,0 +1,88 @@
+import SwiftData
+import SwiftUI
+
+struct HomeView: View {
+    private struct Item: Identifiable {
+        let vehicle: Vehicle
+        let reminder: Reminder
+        var id: String { "\(vehicle.stableId)-\(reminder.id)" }
+    }
+
+    @Query(sort: \Vehicle.createdAt) private var vehicles: [Vehicle]
+    @Query(sort: MaintenanceType.listOrder) private var types: [MaintenanceType]
+    // Keeps reminders current when only records change.
+    @Query private var records: [MaintenanceRecord]
+    @State private var recordTarget: Vehicle?
+    @State private var addingVehicle = false
+    @State private var showsOthers = false
+
+    var body: some View {
+        NavigationStack {
+            let items = vehicles
+                .flatMap { vehicle in vehicle.reminders(types: types).map { Item(vehicle: vehicle, reminder: $0) } }
+                .sorted { $0.reminder.urgencyScore < $1.reminder.urgencyScore }
+            let urgent = items.filter(\.reminder.isUrgent)
+            let others = items.filter { !$0.reminder.isUrgent }
+
+            List {
+                if !vehicles.isEmpty {
+                    Section("そろそろの整備") {
+                        if items.isEmpty {
+                            Text("整備記録を追加すると、次回の目安がここに表示されます").foregroundStyle(.secondary)
+                        } else if urgent.isEmpty {
+                            Label("期限が近い整備はありません", systemImage: "checkmark.circle").foregroundStyle(.secondary)
+                        }
+                        ForEach(urgent, content: row)
+                    }
+                    if !others.isEmpty {
+                        Section {
+                            DisclosureGroup("その他 \(others.count)件", isExpanded: $showsOthers) {
+                                ForEach(others, content: row)
+                            }
+                        }
+                    }
+                    Section("車両") {
+                        ForEach(vehicles) { vehicle in
+                            NavigationLink(value: vehicle) {
+                                LabeledContent(vehicle.displayName, value: "\(vehicle.currentOdometer.grouped) km")
+                            }
+                        }
+                    }
+                }
+            }
+            .overlay {
+                if vehicles.isEmpty {
+                    ContentUnavailableView {
+                        Label("まだ車両が登録されていません", systemImage: "car")
+                    } actions: {
+                        Button("車両を登録する") { addingVehicle = true }.buttonStyle(.borderedProminent)
+                    }
+                }
+            }
+            .navigationTitle("ホーム")
+            .navigationDestination(for: Vehicle.self) { VehicleDetailView(vehicle: $0) }
+            .toolbar {
+                if vehicles.count == 1 {
+                    Button("記録を追加", systemImage: "plus") { recordTarget = vehicles[0] }
+                } else if vehicles.count > 1 {
+                    Menu("記録を追加", systemImage: "plus") {
+                        ForEach(vehicles) { vehicle in Button(vehicle.displayName) { recordTarget = vehicle } }
+                    }
+                }
+            }
+            .sheet(item: $recordTarget) { RecordFormView(vehicle: $0) }
+            .sheet(isPresented: $addingVehicle) { VehicleFormView(vehicle: nil) }
+        }
+    }
+
+    @ViewBuilder
+    private func row(_ item: Item) -> some View {
+        if item.reminder.isCheckOnly {
+            ReminderRow(reminder: item.reminder, vehicleName: item.vehicle.displayName)
+        } else {
+            NavigationLink(value: item.vehicle) {
+                ReminderRow(reminder: item.reminder, vehicleName: item.vehicle.displayName)
+            }
+        }
+    }
+}

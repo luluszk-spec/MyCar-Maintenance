@@ -1,0 +1,532 @@
+[
+  {
+    "now": "2026-12-09T03:00:00.000Z",
+    "vehicleType": "CAR",
+    "currentOdometer": 12345,
+    "name": "km and months, sorted by urgency",
+    "types": [
+      {
+        "id": "tire",
+        "vehicleType": "CAR",
+        "km": 30000,
+        "months": 60,
+        "isCheckOnly": false
+      },
+      {
+        "id": "oil",
+        "vehicleType": "CAR",
+        "km": 5000,
+        "months": 6,
+        "isCheckOnly": false
+      },
+      {
+        "id": "brake",
+        "vehicleType": "CAR",
+        "km": 20000,
+        "months": null,
+        "isCheckOnly": false
+      },
+      {
+        "id": "inspection",
+        "vehicleType": "CAR",
+        "km": null,
+        "months": 24,
+        "isCheckOnly": false
+      }
+    ],
+    "records": [
+      {
+        "typeId": "tire",
+        "date": "2024-05-01T00:00:00.000Z",
+        "odometer": 5000
+      },
+      {
+        "typeId": "oil",
+        "date": "2026-08-01T00:00:00.000Z",
+        "odometer": 10000
+      },
+      {
+        "typeId": "oil",
+        "date": "2026-01-01T00:00:00.000Z",
+        "odometer": 5000
+      },
+      {
+        "typeId": "brake",
+        "date": "2025-01-01T00:00:00.000Z",
+        "odometer": 3000
+      },
+      {
+        "typeId": "inspection",
+        "date": "2025-01-05T00:00:00.000Z",
+        "odometer": 4000
+      }
+    ],
+    "expected": [
+      {
+        "typeId": "inspection",
+        "dueByKm": null,
+        "dueByDate": "2027-01-05T00:00:00.000Z",
+        "remainingKm": null,
+        "remainingDays": 27,
+        "isOverdue": false,
+        "urgencyScore": 27,
+        "isCheckOnly": false,
+        "historyCount": 0,
+        "isUrgent": true,
+        "text": "あと27日"
+      },
+      {
+        "typeId": "oil",
+        "dueByKm": 15000,
+        "dueByDate": "2027-02-01T00:00:00.000Z",
+        "remainingKm": 2655,
+        "remainingDays": 54,
+        "isOverdue": false,
+        "urgencyScore": 54,
+        "isCheckOnly": false,
+        "historyCount": 0,
+        "isUrgent": false,
+        "text": "あと2,655km / あと54日"
+      },
+      {
+        "typeId": "brake",
+        "dueByKm": 23000,
+        "dueByDate": null,
+        "remainingKm": 10655,
+        "remainingDays": null,
+        "isOverdue": false,
+        "urgencyScore": 532.75,
+        "isCheckOnly": false,
+        "historyCount": 0,
+        "isUrgent": false,
+        "text": "あと10,655km"
+      },
+      {
+        "typeId": "tire",
+        "dueByKm": 35000,
+        "dueByDate": "2029-05-01T00:00:00.000Z",
+        "remainingKm": 22655,
+        "remainingDays": 874,
+        "isOverdue": false,
+        "urgencyScore": 874,
+        "isCheckOnly": false,
+        "historyCount": 0,
+        "isUrgent": false,
+        "text": "あと22,655km / あと874日"
+      }
+    ]
+  },
+  {
+    "now": "2026-12-09T03:00:00.000Z",
+    "vehicleType": "CAR",
+    "currentOdometer": 12345,
+    "name": "month end overflow",
+    "types": [
+      {
+        "id": "a",
+        "vehicleType": "CAR",
+        "km": null,
+        "months": 1,
+        "isCheckOnly": false
+      },
+      {
+        "id": "b",
+        "vehicleType": "CAR",
+        "km": null,
+        "months": 6,
+        "isCheckOnly": false
+      },
+      {
+        "id": "c",
+        "vehicleType": "CAR",
+        "km": null,
+        "months": 12,
+        "isCheckOnly": false
+      },
+      {
+        "id": "d",
+        "vehicleType": "CAR",
+        "km": null,
+        "months": 3,
+        "isCheckOnly": false
+      }
+    ],
+    "records": [
+      {
+        "typeId": "a",
+        "date": "2026-01-31T00:00:00.000Z",
+        "odometer": 1
+      },
+      {
+        "typeId": "b",
+        "date": "2026-08-31T00:00:00.000Z",
+        "odometer": 1
+      },
+      {
+        "typeId": "c",
+        "date": "2024-02-29T00:00:00.000Z",
+        "odometer": 1
+      },
+      {
+        "typeId": "d",
+        "date": "2026-11-30T00:00:00.000Z",
+        "odometer": 1
+      }
+    ],
+    "expected": [
+      {
+        "typeId": "c",
+        "dueByKm": null,
+        "dueByDate": "2025-03-01T00:00:00.000Z",
+        "remainingKm": null,
+        "remainingDays": -648,
+        "isOverdue": true,
+        "urgencyScore": -648,
+        "isCheckOnly": false,
+        "historyCount": 0,
+        "isUrgent": true,
+        "text": "648日超過"
+      },
+      {
+        "typeId": "a",
+        "dueByKm": null,
+        "dueByDate": "2026-03-03T00:00:00.000Z",
+        "remainingKm": null,
+        "remainingDays": -281,
+        "isOverdue": true,
+        "urgencyScore": -281,
+        "isCheckOnly": false,
+        "historyCount": 0,
+        "isUrgent": true,
+        "text": "281日超過"
+      },
+      {
+        "typeId": "d",
+        "dueByKm": null,
+        "dueByDate": "2027-03-02T00:00:00.000Z",
+        "remainingKm": null,
+        "remainingDays": 83,
+        "isOverdue": false,
+        "urgencyScore": 83,
+        "isCheckOnly": false,
+        "historyCount": 0,
+        "isUrgent": false,
+        "text": "あと83日"
+      },
+      {
+        "typeId": "b",
+        "dueByKm": null,
+        "dueByDate": "2027-03-03T00:00:00.000Z",
+        "remainingKm": null,
+        "remainingDays": 84,
+        "isOverdue": false,
+        "urgencyScore": 84,
+        "isCheckOnly": false,
+        "historyCount": 0,
+        "isUrgent": false,
+        "text": "あと84日"
+      }
+    ]
+  },
+  {
+    "now": "2026-12-09T00:00:00.000Z",
+    "vehicleType": "CAR",
+    "currentOdometer": 12345,
+    "name": "due exactly now and at the boundary",
+    "types": [
+      {
+        "id": "today",
+        "vehicleType": "CAR",
+        "km": null,
+        "months": 1,
+        "isCheckOnly": false
+      },
+      {
+        "id": "tomorrow",
+        "vehicleType": "CAR",
+        "km": null,
+        "months": 1,
+        "isCheckOnly": false
+      },
+      {
+        "id": "km-zero",
+        "vehicleType": "CAR",
+        "km": 2345,
+        "months": null,
+        "isCheckOnly": false
+      },
+      {
+        "id": "km-600",
+        "vehicleType": "CAR",
+        "km": 2945,
+        "months": null,
+        "isCheckOnly": false
+      },
+      {
+        "id": "km-601",
+        "vehicleType": "CAR",
+        "km": 2946,
+        "months": null,
+        "isCheckOnly": false
+      }
+    ],
+    "records": [
+      {
+        "typeId": "today",
+        "date": "2026-11-09T00:00:00.000Z",
+        "odometer": 1
+      },
+      {
+        "typeId": "tomorrow",
+        "date": "2026-11-10T00:00:00.000Z",
+        "odometer": 1
+      },
+      {
+        "typeId": "km-zero",
+        "date": "2026-11-10T00:00:00.000Z",
+        "odometer": 10000
+      },
+      {
+        "typeId": "km-600",
+        "date": "2026-11-10T00:00:00.000Z",
+        "odometer": 10000
+      },
+      {
+        "typeId": "km-601",
+        "date": "2026-11-10T00:00:00.000Z",
+        "odometer": 10000
+      }
+    ],
+    "expected": [
+      {
+        "typeId": "today",
+        "dueByKm": null,
+        "dueByDate": "2026-12-09T00:00:00.000Z",
+        "remainingKm": null,
+        "remainingDays": 0,
+        "isOverdue": true,
+        "urgencyScore": 0,
+        "isCheckOnly": false,
+        "historyCount": 0,
+        "isUrgent": true,
+        "text": "あと0日"
+      },
+      {
+        "typeId": "km-zero",
+        "dueByKm": 12345,
+        "dueByDate": null,
+        "remainingKm": 0,
+        "remainingDays": null,
+        "isOverdue": true,
+        "urgencyScore": 0,
+        "isCheckOnly": false,
+        "historyCount": 0,
+        "isUrgent": true,
+        "text": "あと0km"
+      },
+      {
+        "typeId": "tomorrow",
+        "dueByKm": null,
+        "dueByDate": "2026-12-10T00:00:00.000Z",
+        "remainingKm": null,
+        "remainingDays": 1,
+        "isOverdue": false,
+        "urgencyScore": 1,
+        "isCheckOnly": false,
+        "historyCount": 0,
+        "isUrgent": true,
+        "text": "あと1日"
+      },
+      {
+        "typeId": "km-600",
+        "dueByKm": 12945,
+        "dueByDate": null,
+        "remainingKm": 600,
+        "remainingDays": null,
+        "isOverdue": false,
+        "urgencyScore": 30,
+        "isCheckOnly": false,
+        "historyCount": 0,
+        "isUrgent": true,
+        "text": "あと600km"
+      },
+      {
+        "typeId": "km-601",
+        "dueByKm": 12946,
+        "dueByDate": null,
+        "remainingKm": 601,
+        "remainingDays": null,
+        "isOverdue": false,
+        "urgencyScore": 30.05,
+        "isCheckOnly": false,
+        "historyCount": 0,
+        "isUrgent": false,
+        "text": "あと601km"
+      }
+    ]
+  },
+  {
+    "now": "2026-12-09T03:00:00.000Z",
+    "vehicleType": "CAR",
+    "currentOdometer": 12345,
+    "name": "check-only types appear only once due",
+    "types": [
+      {
+        "id": "due",
+        "vehicleType": "CAR",
+        "km": null,
+        "months": 6,
+        "isCheckOnly": true
+      },
+      {
+        "id": "not-due",
+        "vehicleType": "CAR",
+        "km": null,
+        "months": 12,
+        "isCheckOnly": true
+      },
+      {
+        "id": "no-period",
+        "vehicleType": "CAR",
+        "km": 100,
+        "months": null,
+        "isCheckOnly": true
+      }
+    ],
+    "records": [
+      {
+        "typeId": "due",
+        "date": "2026-03-01T00:00:00.000Z",
+        "odometer": 9000
+      },
+      {
+        "typeId": "due",
+        "date": "2025-09-01T00:00:00.000Z",
+        "odometer": 8000
+      },
+      {
+        "typeId": "not-due",
+        "date": "2026-03-01T00:00:00.000Z",
+        "odometer": 9000
+      },
+      {
+        "typeId": "no-period",
+        "date": "2026-03-01T00:00:00.000Z",
+        "odometer": 9000
+      }
+    ],
+    "expected": [
+      {
+        "typeId": "due",
+        "dueByKm": null,
+        "dueByDate": "2026-09-01T00:00:00.000Z",
+        "remainingKm": null,
+        "remainingDays": -99,
+        "isOverdue": true,
+        "urgencyScore": -99,
+        "isCheckOnly": true,
+        "historyCount": 2,
+        "isUrgent": true,
+        "text": "99日超過"
+      }
+    ]
+  },
+  {
+    "now": "2026-12-09T03:00:00.000Z",
+    "vehicleType": "MOTORCYCLE",
+    "currentOdometer": 12345,
+    "name": "vehicle type filter, no interval, no record, free text",
+    "types": [
+      {
+        "id": "car-only",
+        "vehicleType": "CAR",
+        "km": 1000,
+        "months": null,
+        "isCheckOnly": false
+      },
+      {
+        "id": "shared",
+        "vehicleType": null,
+        "km": 5000,
+        "months": null,
+        "isCheckOnly": false
+      },
+      {
+        "id": "moto",
+        "vehicleType": "MOTORCYCLE",
+        "km": 400,
+        "months": null,
+        "isCheckOnly": false
+      },
+      {
+        "id": "no-interval",
+        "vehicleType": null,
+        "km": null,
+        "months": null,
+        "isCheckOnly": false
+      },
+      {
+        "id": "no-record",
+        "vehicleType": null,
+        "km": 1000,
+        "months": null,
+        "isCheckOnly": false
+      }
+    ],
+    "records": [
+      {
+        "typeId": "car-only",
+        "date": "2026-01-01T00:00:00.000Z",
+        "odometer": 1
+      },
+      {
+        "typeId": "shared",
+        "date": "2026-01-01T00:00:00.000Z",
+        "odometer": 10000
+      },
+      {
+        "typeId": "moto",
+        "date": "2026-01-01T00:00:00.000Z",
+        "odometer": 10000
+      },
+      {
+        "typeId": "no-interval",
+        "date": "2026-01-01T00:00:00.000Z",
+        "odometer": 1
+      },
+      {
+        "typeId": null,
+        "date": "2026-01-01T00:00:00.000Z",
+        "odometer": 1
+      }
+    ],
+    "expected": [
+      {
+        "typeId": "moto",
+        "dueByKm": 10400,
+        "dueByDate": null,
+        "remainingKm": -1945,
+        "remainingDays": null,
+        "isOverdue": true,
+        "urgencyScore": -97.25,
+        "isCheckOnly": false,
+        "historyCount": 0,
+        "isUrgent": true,
+        "text": "1,945km超過"
+      },
+      {
+        "typeId": "shared",
+        "dueByKm": 15000,
+        "dueByDate": null,
+        "remainingKm": 2655,
+        "remainingDays": null,
+        "isOverdue": false,
+        "urgencyScore": 132.75,
+        "isCheckOnly": false,
+        "historyCount": 0,
+        "isUrgent": false,
+        "text": "あと2,655km"
+      }
+    ]
+  }
+]
