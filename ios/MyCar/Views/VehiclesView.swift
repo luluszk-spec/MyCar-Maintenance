@@ -89,7 +89,15 @@ struct VehicleDetailView: View {
 
             let items = vehicle.maintenanceItems(types: types)
             if !items.isEmpty {
-                Section("メンテナンス項目") { ForEach(items) { MaintenanceItemRow(item: $0) } }
+                let unrecorded = items.filter { $0.lastDone == nil }
+                Section("メンテナンス項目") {
+                    ForEach(items.filter { $0.lastDone != nil }) { MaintenanceItemRow(item: $0) }
+                    if !unrecorded.isEmpty {
+                        DisclosureGroup("記録のない項目 \(unrecorded.count)件") {
+                            ForEach(unrecorded) { MaintenanceItemRow(item: $0) }
+                        }
+                    }
+                }
             }
 
             Section("整備履歴") {
