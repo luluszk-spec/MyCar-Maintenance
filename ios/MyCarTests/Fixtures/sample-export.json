@@ -1,0 +1,302 @@
+{
+  "formatVersion": 1,
+  "exportedAt": "2026-12-09T02:39:11.114Z",
+  "user": {
+    "email": "alice@example.test",
+    "name": "alice"
+  },
+  "maintenanceTypes": [
+    {
+      "id": "cmxfirsmu0001dalyqfmezo42",
+      "name": "オイル交換",
+      "vehicleType": "CAR",
+      "defaultIntervalKm": 5000,
+      "defaultIntervalMonths": 6,
+      "isCustom": false,
+      "isCheckOnly": false,
+      "createdAt": "2026-12-09T02:39:09.750Z"
+    },
+    {
+      "id": "cmxfirsmu0002daly7p6ne2j3",
+      "name": "オイルフィルター交換",
+      "vehicleType": "CAR",
+      "defaultIntervalKm": 10000,
+      "defaultIntervalMonths": 12,
+      "isCustom": false,
+      "isCheckOnly": false,
+      "createdAt": "2026-12-09T02:39:09.750Z"
+    },
+    {
+      "id": "cmxfirsmu0003dalyvpw0o0ff",
+      "name": "車検",
+      "vehicleType": "CAR",
+      "defaultIntervalKm": null,
+      "defaultIntervalMonths": 24,
+      "isCustom": false,
+      "isCheckOnly": false,
+      "createdAt": "2026-12-09T02:39:09.750Z"
+    },
+    {
+      "id": "cmxfirsmu0004dalya15zndul",
+      "name": "タイヤ交換",
+      "vehicleType": "CAR",
+      "defaultIntervalKm": 30000,
+      "defaultIntervalMonths": 60,
+      "isCustom": false,
+      "isCheckOnly": false,
+      "createdAt": "2026-12-09T02:39:09.750Z"
+    },
+    {
+      "id": "cmxfirsmu0005daly48vsd74x",
+      "name": "バッテリー交換",
+      "vehicleType": "CAR",
+      "defaultIntervalKm": null,
+      "defaultIntervalMonths": 36,
+      "isCustom": false,
+      "isCheckOnly": false,
+      "createdAt": "2026-12-09T02:39:09.750Z"
+    },
+    {
+      "id": "cmxfirsmu0006dalyjawp14n3",
+      "name": "ブレーキパッド交換",
+      "vehicleType": "CAR",
+      "defaultIntervalKm": 20000,
+      "defaultIntervalMonths": null,
+      "isCustom": false,
+      "isCheckOnly": false,
+      "createdAt": "2026-12-09T02:39:09.750Z"
+    },
+    {
+      "id": "cmxfirsmu0007dalyjvn1n1bs",
+      "name": "ブレーキフルード交換",
+      "vehicleType": "CAR",
+      "defaultIntervalKm": null,
+      "defaultIntervalMonths": 24,
+      "isCustom": false,
+      "isCheckOnly": false,
+      "createdAt": "2026-12-09T02:39:09.750Z"
+    },
+    {
+      "id": "cmxfirsmu0008dalyes4tnayw",
+      "name": "冷却水（クーラント）交換",
+      "vehicleType": "CAR",
+      "defaultIntervalKm": null,
+      "defaultIntervalMonths": 24,
+      "isCustom": false,
+      "isCheckOnly": false,
+      "createdAt": "2026-12-09T02:39:09.750Z"
+    },
+    {
+      "id": "cmxfirsmu0009daly9hfac22w",
+      "name": "エアフィルター交換",
+      "vehicleType": "CAR",
+      "defaultIntervalKm": 20000,
+      "defaultIntervalMonths": 12,
+      "isCustom": false,
+      "isCheckOnly": false,
+      "createdAt": "2026-12-09T02:39:09.750Z"
+    },
+    {
+      "id": "cmxfirsmu000adalyz9b6uy10",
+      "name": "スパークプラグ交換",
+      "vehicleType": "CAR",
+      "defaultIntervalKm": 20000,
+      "defaultIntervalMonths": null,
+      "isCustom": false,
+      "isCheckOnly": false,
+      "createdAt": "2026-12-09T02:39:09.750Z"
+    },
+    {
+      "id": "cmxfirsmu000bdaly0db6dhks",
+      "name": "オイル交換",
+      "vehicleType": "MOTORCYCLE",
+      "defaultIntervalKm": 3000,
+      "defaultIntervalMonths": 6,
+      "isCustom": false,
+      "isCheckOnly": false,
+      "createdAt": "2026-12-09T02:39:09.750Z"
+    },
+    {
+      "id": "cmxfirsmu000cdalyput2kw07",
+      "name": "オイルフィルター交換",
+      "vehicleType": "MOTORCYCLE",
+      "defaultIntervalKm": 6000,
+      "defaultIntervalMonths": 12,
+      "isCustom": false,
+      "isCheckOnly": false,
+      "createdAt": "2026-12-09T02:39:09.750Z"
+    },
+    {
+      "id": "cmxfirsmu000ddalyxwy7n6cp",
+      "name": "車検",
+      "vehicleType": "MOTORCYCLE",
+      "defaultIntervalKm": null,
+      "defaultIntervalMonths": 24,
+      "isCustom": false,
+      "isCheckOnly": false,
+      "createdAt": "2026-12-09T02:39:09.750Z"
+    },
+    {
+      "id": "cmxfirsmu000edalytmmlu3et",
+      "name": "タイヤ交換",
+      "vehicleType": "MOTORCYCLE",
+      "defaultIntervalKm": 15000,
+      "defaultIntervalMonths": 36,
+      "isCustom": false,
+      "isCheckOnly": false,
+      "createdAt": "2026-12-09T02:39:09.750Z"
+    },
+    {
+      "id": "cmxfirsmu000fdaly5jbgotrq",
+      "name": "バッテリー交換",
+      "vehicleType": "MOTORCYCLE",
+      "defaultIntervalKm": null,
+      "defaultIntervalMonths": 24,
+      "isCustom": false,
+      "isCheckOnly": false,
+      "createdAt": "2026-12-09T02:39:09.750Z"
+    },
+    {
+      "id": "cmxfirsmu000gdalygkdl33c0",
+      "name": "ブレーキパッド交換",
+      "vehicleType": "MOTORCYCLE",
+      "defaultIntervalKm": 10000,
+      "defaultIntervalMonths": null,
+      "isCustom": false,
+      "isCheckOnly": false,
+      "createdAt": "2026-12-09T02:39:09.750Z"
+    },
+    {
+      "id": "cmxfirsmu000hdalyafijm1mm",
+      "name": "ブレーキフルード交換",
+      "vehicleType": "MOTORCYCLE",
+      "defaultIntervalKm": null,
+      "defaultIntervalMonths": 24,
+      "isCustom": false,
+      "isCheckOnly": false,
+      "createdAt": "2026-12-09T02:39:09.750Z"
+    },
+    {
+      "id": "cmxfirsmu000idalylfcug8xl",
+      "name": "チェーン・スプロケット交換",
+      "vehicleType": "MOTORCYCLE",
+      "defaultIntervalKm": 15000,
+      "defaultIntervalMonths": null,
+      "isCustom": false,
+      "isCheckOnly": false,
+      "createdAt": "2026-12-09T02:39:09.750Z"
+    },
+    {
+      "id": "cmxfirsmu000jdalyp57sm732",
+      "name": "エアフィルター交換",
+      "vehicleType": "MOTORCYCLE",
+      "defaultIntervalKm": 10000,
+      "defaultIntervalMonths": 12,
+      "isCustom": false,
+      "isCheckOnly": false,
+      "createdAt": "2026-12-09T02:39:09.750Z"
+    },
+    {
+      "id": "cmxfirsmu000kdalygibom4ih",
+      "name": "スパークプラグ交換",
+      "vehicleType": "MOTORCYCLE",
+      "defaultIntervalKm": 10000,
+      "defaultIntervalMonths": null,
+      "isCustom": false,
+      "isCheckOnly": false,
+      "createdAt": "2026-12-09T02:39:09.750Z"
+    },
+    {
+      "id": "cmxfirstl0017dalywbchz800",
+      "name": "ワイパー確認",
+      "vehicleType": null,
+      "defaultIntervalKm": null,
+      "defaultIntervalMonths": 6,
+      "isCustom": true,
+      "isCheckOnly": true,
+      "createdAt": "2026-12-09T02:39:09.994Z"
+    }
+  ],
+  "vehicles": [
+    {
+      "id": "cmxfirsuf0019dalyyxghz9ch",
+      "name": "テスト車",
+      "type": "CAR",
+      "make": "トヨタ",
+      "model": "プリウス",
+      "year": 2020,
+      "grade": "S",
+      "plateNumber": "品川 300 あ 12-34",
+      "purchaseDate": "2020-04-01T00:00:00.000Z",
+      "currentOdometer": 12345,
+      "photoUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
+      "createdAt": "2026-12-09T02:39:10.024Z"
+    },
+    {
+      "id": "cmxfirte3001bdalyyg4czps1",
+      "name": "テストバイク",
+      "type": "MOTORCYCLE",
+      "make": null,
+      "model": null,
+      "year": null,
+      "grade": null,
+      "plateNumber": null,
+      "purchaseDate": null,
+      "currentOdometer": 8000,
+      "photoUrl": null,
+      "createdAt": "2026-12-09T02:39:10.731Z"
+    }
+  ],
+  "records": [
+    {
+      "id": "cmxfirtg5001jdalyithnjre5",
+      "vehicleId": "cmxfirte3001bdalyyg4czps1",
+      "maintenanceTypeId": null,
+      "customTitle": "グリップ交換",
+      "date": "2025-12-31T00:00:00.000Z",
+      "odometer": 7000,
+      "cost": 3200,
+      "memo": null,
+      "createdAt": "2026-12-09T02:39:10.806Z"
+    },
+    {
+      "id": "cmxfirtez001ddalywfa8hkcz",
+      "vehicleId": "cmxfirsuf0019dalyyxghz9ch",
+      "maintenanceTypeId": "cmxfirsmu0001dalyqfmezo42",
+      "customTitle": null,
+      "date": "2026-01-31T00:00:00.000Z",
+      "odometer": 10000,
+      "cost": 4500,
+      "memo": "0W-20",
+      "createdAt": "2026-12-09T02:39:10.763Z"
+    },
+    {
+      "id": "cmxfirtfx001hdalyqona2fy2",
+      "vehicleId": "cmxfirsuf0019dalyyxghz9ch",
+      "maintenanceTypeId": "cmxfirstl0017dalywbchz800",
+      "customTitle": null,
+      "date": "2026-03-01T00:00:00.000Z",
+      "odometer": 10500,
+      "cost": null,
+      "memo": null,
+      "createdAt": "2026-12-09T02:39:10.797Z"
+    },
+    {
+      "id": "cmxfirtfn001fdalyaxvyi6u7",
+      "vehicleId": "cmxfirsuf0019dalyyxghz9ch",
+      "maintenanceTypeId": "cmxfirsmu0001dalyqfmezo42",
+      "customTitle": null,
+      "date": "2026-08-31T00:00:00.000Z",
+      "odometer": 12000,
+      "cost": 4800,
+      "memo": null,
+      "createdAt": "2026-12-09T02:39:10.788Z"
+    }
+  ],
+  "summary": {
+    "vehicleCount": 2,
+    "maintenanceTypeCount": 21,
+    "recordCount": 4,
+    "totalCost": 12500
+  }
+}
