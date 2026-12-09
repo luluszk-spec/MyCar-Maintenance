@@ -96,6 +96,13 @@ export default async function RootLayout({
         )}
         <main className="flex-1 w-full max-w-3xl mx-auto px-4 py-6">
           {children}
+          {authenticated && (
+            <div className="mt-10 text-center">
+              <a href="/api/export" download className="text-sm text-neutral-500 underline">
+                データをエクスポート
+              </a>
+            </div>
+          )}
         </main>
         {authenticated && <BottomNav />}
       </body>
