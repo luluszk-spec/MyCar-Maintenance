@@ -87,9 +87,9 @@ struct VehicleDetailView: View {
                 }
             }
 
-            let reminders = vehicle.reminders(types: types)
-            if !reminders.isEmpty {
-                Section("次回の目安") { ForEach(reminders) { ReminderRow(reminder: $0) } }
+            let items = vehicle.maintenanceItems(types: types)
+            if !items.isEmpty {
+                Section("メンテナンス項目") { ForEach(items) { MaintenanceItemRow(item: $0) } }
             }
 
             Section("整備履歴") {

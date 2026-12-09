@@ -85,13 +85,7 @@ final class MaintenanceType {
         SortDescriptor(\MaintenanceType.legacyId, comparator: .lexical),
     ]
 
-    var intervalLabel: String {
-        if isCheckOnly {
-            return intervalMonths.map { "都度確認（\($0)ヶ月ごと）" } ?? "都度確認"
-        }
-        let parts = [intervalKm.map { "\($0.grouped)km" }, intervalMonths.map { "\($0)ヶ月" }].compactMap { $0 }
-        return parts.isEmpty ? "目安なし" : parts.joined(separator: " / ")
-    }
+    var intervalLabel: String { reminderInput.intervalLabel }
 }
 
 @Model

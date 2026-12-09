@@ -46,6 +46,32 @@ enum ReminderEngine {
         var intervalKm: Int?
         var intervalMonths: Int?
         var isCheckOnly: Bool
+
+        func applies(to vehicleType: String) -> Bool { self.vehicleType == nil || self.vehicleType == vehicleType }
+
+        var intervalLabel: String {
+            if isCheckOnly {
+                return intervalMonths.map { "都度確認（\($0)ヶ月ごと）" } ?? "都度確認"
+            }
+            let parts = [intervalKm.map { "\($0.grouped)km" }, intervalMonths.map { "\($0)ヶ月" }].compactMap { $0 }
+            return parts.isEmpty ? "目安なし" : parts.joined(separator: " / ")
+        }
+    }
+
+    /// One entry of a vehicle's maintenance list.
+    struct Item: Identifiable {
+        let type: TypeInput
+        /// Nil when there is nothing to count from yet, no interval, or a check that is not due.
+        let reminder: Reminder?
+        let lastDone: RecordInput?
+
+        var id: String { type.id }
+
+        /// When a check-only type is next due; only set while it is not due yet.
+        var nextCheck: Date? {
+            guard type.isCheckOnly, reminder == nil, let lastDone, let months = type.intervalMonths else { return nil }
+            return Day.addMonths(months, to: lastDone.date)
+        }
     }
 
     struct RecordInput: Identifiable {
@@ -66,7 +92,7 @@ enum ReminderEngine {
         var result: [Reminder] = []
 
         for type in types {
-            if let only = type.vehicleType, only != vehicleType { continue }
+            if !type.applies(to: vehicleType) { continue }
             if type.intervalKm == nil && type.intervalMonths == nil { continue }
 
             let history = records.filter { $0.typeId == type.id }.sorted { $0.date > $1.date }
@@ -99,6 +125,31 @@ enum ReminderEngine {
             .sorted { ($0.element.urgencyScore, $0.offset) < ($1.element.urgencyScore, $1.offset) }
             .map(\.element)
     }
+
+    /// Every type that applies to the vehicle: those with a reminder first, most urgent first,
+    /// then the rest in the given type order.
+    static func items(
+        vehicleType: String, odometer: Int, types: [TypeInput], records: [RecordInput], now: Date = .now
+    ) -> [Item] {
+        let applicable = types.filter { $0.applies(to: vehicleType) }
+        let reminders = reminders(vehicleType: vehicleType, odometer: odometer, types: applicable, records: records, now: now)
+        let typesById = Dictionary(applicable.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        var lastDone: [String: RecordInput] = [:]
+        for record in records {
+            guard let typeId = record.typeId else { continue }
+            if let current = lastDone[typeId], current.date >= record.date { continue }
+            lastDone[typeId] = record
+        }
+
+        let withReminder = reminders.compactMap { reminder in
+            typesById[reminder.typeId].map { Item(type: $0, reminder: reminder, lastDone: lastDone[$0.id]) }
+        }
+        let remindedIds = Set(reminders.map(\.typeId))
+        let rest = applicable.filter { !remindedIds.contains($0.id) }.map {
+            Item(type: $0, reminder: nil, lastDone: lastDone[$0.id])
+        }
+        return withReminder + rest
+    }
 }
 
 extension MaintenanceType {
@@ -119,6 +170,12 @@ extension Vehicle {
     func reminders(types: [MaintenanceType], odometer: Int? = nil, now: Date = .now) -> [Reminder] {
         ReminderEngine.reminders(
             vehicleType: typeRaw, odometer: odometer ?? currentOdometer,
+            types: types.map(\.reminderInput), records: reminderRecords, now: now)
+    }
+
+    func maintenanceItems(types: [MaintenanceType], now: Date = .now) -> [ReminderEngine.Item] {
+        ReminderEngine.items(
+            vehicleType: typeRaw, odometer: currentOdometer,
             types: types.map(\.reminderInput), records: reminderRecords, now: now)
     }
 }
