@@ -9,7 +9,6 @@ settings:
     DEVELOPMENT_TEAM: 4AB3JS4528
     CODE_SIGN_STYLE: Automatic
     SWIFT_VERSION: "5.0"
-    TARGETED_DEVICE_FAMILY: "1"
     MARKETING_VERSION: "1.0"
     CURRENT_PROJECT_VERSION: "1"
 targets:
@@ -41,6 +40,8 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.kuritayasuo.mycarmaintenance
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        # Set on the target: XcodeGen's iOS preset overrides the project-level value.
+        TARGETED_DEVICE_FAMILY: "1"
   MyCarTests:
     type: bundle.unit-test
     platform: iOS
