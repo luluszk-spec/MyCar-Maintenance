@@ -12,7 +12,8 @@ struct HomeView: View {
     @Query(sort: MaintenanceType.listOrder) private var types: [MaintenanceType]
     // Keeps reminders current when only records change.
     @Query private var records: [MaintenanceRecord]
-    @State private var recordTarget: Vehicle?
+    @Environment(AppStore.self) private var store
+    @State private var draft: RecordDraft?
     @State private var addingVehicle = false
     @State private var showsOthers = false
 
@@ -63,25 +64,29 @@ struct HomeView: View {
             .navigationDestination(for: Vehicle.self) { VehicleDetailView(vehicle: $0) }
             .toolbar {
                 if vehicles.count == 1 {
-                    Button("記録を追加", systemImage: "plus") { recordTarget = vehicles[0] }
+                    Button("記録を追加", systemImage: "plus") { draft = RecordDraft(vehicle: vehicles[0]) }
                 } else if vehicles.count > 1 {
                     Menu("記録を追加", systemImage: "plus") {
-                        ForEach(vehicles) { vehicle in Button(vehicle.displayName) { recordTarget = vehicle } }
+                        ForEach(vehicles) { vehicle in Button(vehicle.displayName) { draft = RecordDraft(vehicle: vehicle) } }
                     }
                 }
             }
-            .sheet(item: $recordTarget) { RecordFormView(vehicle: $0) }
+            .sheet(item: $draft) { RecordFormView(vehicle: $0.vehicle, typeId: $0.typeId) }
             .sheet(isPresented: $addingVehicle) { VehicleFormView(vehicle: nil) }
         }
     }
 
+    /// Tapping opens the record form with this type chosen; check-only rows expand to their
+    /// history and a button that records the check.
     @ViewBuilder
     private func row(_ item: Item) -> some View {
         if item.reminder.isCheckOnly {
-            ReminderRow(reminder: item.reminder, vehicleName: item.vehicle.displayName)
+            ReminderRow(reminder: item.reminder, vehicleName: item.vehicle.displayName) {
+                store.recordCheck(typeId: item.reminder.typeId, for: item.vehicle)
+            }
         } else {
-            NavigationLink(value: item.vehicle) {
-                ReminderRow(reminder: item.reminder, vehicleName: item.vehicle.displayName)
+            Button { draft = RecordDraft(vehicle: item.vehicle, typeId: item.reminder.typeId) } label: {
+                ReminderRow(reminder: item.reminder, vehicleName: item.vehicle.displayName).foregroundStyle(Color.primary)
             }
         }
     }
