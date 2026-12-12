@@ -146,4 +146,47 @@ final class ImporterTests: XCTestCase {
         try DataHousekeeping.run(in: context)
         XCTAssertEqual(record.maintenanceType?.kind, .motorcycle)
     }
+
+    func testExportImportsBackWithoutDuplicates() throws {
+        _ = try Importer.run(sample(), in: context)
+        let car = try XCTUnwrap(all(Vehicle.self).first { $0.name == "テスト車" })
+        let record = MaintenanceRecord(date: Day.today(), odometer: 13000)
+        context.insert(record)
+        record.vehicle = car
+        record.customTitle = "洗車"
+        record.cost = 1000
+        try context.save()
+
+        let exported = try ExportFile.decode(Exporter.data(from: context))
+        XCTAssertTrue(exported.user.email.isEmpty)
+        XCTAssertEqual(exported.summary, .init(vehicleCount: 2, maintenanceTypeCount: 21, recordCount: 5, totalCost: 13500))
+
+        // Same database: nothing is added.
+        let again = try Importer.run(exported, in: context)
+        XCTAssertTrue(again.matches)
+        XCTAssertEqual(again.created, 0)
+        XCTAssertEqual(try all(MaintenanceRecord.self).count, 5)
+
+        // Fresh database: everything comes back.
+        let fresh = try ModelContainer(
+            for: Schema(AppSchema.models),
+            configurations: ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none))
+        let restored = try Importer.run(exported, in: fresh.mainContext)
+        XCTAssertTrue(restored.matches)
+        XCTAssertEqual(restored.actual, exported.summary)
+        let photo = try fresh.mainContext.fetch(FetchDescriptor<Vehicle>()).first { $0.name == "テスト車" }?.photoData
+        XCTAssertEqual(photo, car.photoData)
+    }
+
+    func testHiddenTypesLeaveRemindersAndTheMaintenanceList() throws {
+        _ = try Importer.run(sample(), in: context)
+        let car = try XCTUnwrap(all(Vehicle.self).first { $0.name == "テスト車" })
+        let types = try context.fetch(FetchDescriptor(sortBy: MaintenanceType.listOrder))
+        XCTAssertTrue(car.reminders(types: types).contains { $0.typeName == "オイル交換" })
+
+        try XCTUnwrap(types.first { $0.name == "オイル交換" }).isHidden = true
+        XCTAssertFalse(car.reminders(types: types).contains { $0.typeName == "オイル交換" })
+        XCTAssertFalse(car.maintenanceItems(types: types).contains { $0.type.name == "オイル交換" })
+        XCTAssertEqual(car.records?.filter { $0.title == "オイル交換" }.count, 2)
+    }
 }

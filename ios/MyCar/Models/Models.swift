@@ -59,6 +59,8 @@ final class MaintenanceType {
     var isCustom: Bool = false
     /// "都度確認": no countdown, only surfaces once the check period has elapsed.
     var isCheckOnly: Bool = false
+    /// "使わない": left out of reminders, notifications and the record form. Not part of the web app.
+    var isHidden: Bool = false
     var createdAt: Date = Date.now
     @Relationship(deleteRule: .nullify, inverse: \MaintenanceRecord.maintenanceType)
     var records: [MaintenanceRecord]?

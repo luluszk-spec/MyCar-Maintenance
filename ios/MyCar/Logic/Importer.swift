@@ -103,7 +103,7 @@ enum Importer {
             return model
         }
 
-        var types = byLegacyId(try context.fetch(FetchDescriptor<MaintenanceType>()), \.legacyId)
+        var types = byImportId(try context.fetch(FetchDescriptor<MaintenanceType>())) { $0.legacyId ?? $0.stableId }
         for item in file.maintenanceTypes {
             let type = upsert(item.id, &types) { MaintenanceType() }
             type.legacyId = item.id
@@ -116,7 +116,7 @@ enum Importer {
             type.createdAt = item.createdAt
         }
 
-        var vehicles = byLegacyId(try context.fetch(FetchDescriptor<Vehicle>()), \.legacyId)
+        var vehicles = byImportId(try context.fetch(FetchDescriptor<Vehicle>())) { $0.legacyId ?? $0.stableId }
         for item in file.vehicles {
             let vehicle = upsert(item.id, &vehicles) { Vehicle() }
             vehicle.legacyId = item.id
@@ -137,7 +137,7 @@ enum Importer {
             }
         }
 
-        var records = byLegacyId(try context.fetch(FetchDescriptor<MaintenanceRecord>()), \.legacyId)
+        var records = byImportId(try context.fetch(FetchDescriptor<MaintenanceRecord>())) { $0.legacyId ?? $0.stableId }
         for item in file.records {
             guard let vehicle = vehicles[item.vehicleId] else { skippedRecords += 1; continue }
             let record = upsert(item.id, &records) { MaintenanceRecord() }
@@ -181,8 +181,9 @@ enum Importer {
             totalCost: records.reduce(0) { $0 + ($1.cost ?? 0) })
     }
 
-    private static func byLegacyId<Model>(_ models: [Model], _ id: (Model) -> String?) -> [String: Model] {
-        Dictionary(models.compactMap { model in id(model).map { ($0, model) } }, uniquingKeysWith: { first, _ in first })
+    /// Web items match by their web id; items created on iOS match by the stableId the app exports for them.
+    private static func byImportId<Model>(_ models: [Model], _ id: (Model) -> String) -> [String: Model] {
+        Dictionary(models.map { (id($0), $0) }, uniquingKeysWith: { first, _ in first })
     }
 
     static func decodeDataURL(_ url: String) -> Data? {

@@ -22,8 +22,9 @@ struct MaintenanceTypesView: View {
                 .listRowBackground(Color.clear)
                 .listRowInsets(EdgeInsets())
 
-                section("既定の項目", visible.filter { !$0.isCustom })
-                section("追加した項目", visible.filter(\.isCustom))
+                section("既定の項目", visible.filter { !$0.isCustom && !$0.isHidden })
+                section("追加した項目", visible.filter { $0.isCustom && !$0.isHidden })
+                section("使わない項目", visible.filter(\.isHidden))
             }
             .navigationTitle("整備項目")
             .toolbar { Button("項目を追加", systemImage: "plus") { adding = true } }
@@ -50,7 +51,7 @@ struct MaintenanceTypesView: View {
                 ForEach(items) { type in
                     Button { editing = type } label: {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(type.name).foregroundStyle(Color.primary)
+                            Text(type.name).foregroundStyle(type.isHidden ? Color.secondary : Color.primary)
                             Text(type.kind == nil ? "共通 ・ \(type.intervalLabel)" : type.intervalLabel)
                                 .font(.subheadline).foregroundStyle(Color.secondary)
                         }
@@ -80,6 +81,7 @@ struct MaintenanceTypeFormView: View {
     @State private var name: String
     @State private var kind: VehicleKind?
     @State private var isCheckOnly: Bool
+    @State private var isUsed: Bool
     @State private var km: Int?
     @State private var months: Int?
 
@@ -88,6 +90,7 @@ struct MaintenanceTypeFormView: View {
         _name = State(initialValue: type?.name ?? "")
         _kind = State(initialValue: type == nil ? kind : type?.kind)
         _isCheckOnly = State(initialValue: type?.isCheckOnly ?? false)
+        _isUsed = State(initialValue: !(type?.isHidden ?? false))
         _km = State(initialValue: type?.intervalKm)
         _months = State(initialValue: type?.intervalMonths)
     }
@@ -121,6 +124,11 @@ struct MaintenanceTypeFormView: View {
                 } footer: {
                     Text("「都度確認」は、間隔が過ぎたときだけホームに表示します。")
                 }
+                Section {
+                    Toggle("この項目を使う", isOn: $isUsed)
+                } footer: {
+                    Text("オフにすると、ホーム・車両画面・通知・記録の入力に出なくなります。これまでの記録は残ります。")
+                }
             }
             .navigationTitle(type == nil ? "項目を追加" : "項目を編集")
             .navigationBarTitleDisplayMode(.inline)
@@ -143,6 +151,7 @@ struct MaintenanceTypeFormView: View {
         target.name = name
         target.kind = kind
         target.isCheckOnly = isCheckOnly
+        target.isHidden = !isUsed
         target.intervalKm = isCheckOnly ? nil : km
         // Bounded so month arithmetic stays within a sane date range.
         target.intervalMonths = months.map { min($0, 1200) }

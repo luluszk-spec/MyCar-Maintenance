@@ -179,12 +179,12 @@ extension Vehicle {
     func reminders(types: [MaintenanceType], odometer: Int? = nil, now: Date = .now) -> [Reminder] {
         ReminderEngine.reminders(
             vehicleType: typeRaw, odometer: odometer ?? currentOdometer,
-            types: types.map(\.reminderInput), records: reminderRecords, now: now)
+            types: types.filter { !$0.isHidden }.map(\.reminderInput), records: reminderRecords, now: now)
     }
 
     func maintenanceItems(types: [MaintenanceType], now: Date = .now) -> [ReminderEngine.Item] {
         ReminderEngine.items(
             vehicleType: typeRaw, odometer: currentOdometer,
-            types: types.map(\.reminderInput), records: reminderRecords, now: now)
+            types: types.filter { !$0.isHidden }.map(\.reminderInput), records: reminderRecords, now: now)
     }
 }

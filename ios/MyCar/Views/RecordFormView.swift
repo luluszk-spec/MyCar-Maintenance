@@ -28,6 +28,8 @@ struct RecordFormView: View {
     @State private var cost: Int?
     @State private var memo: String
     @State private var confirmingDelete = false
+    /// Set when the odometer is below an earlier record's.
+    @State private var lowerThan: Int?
 
     init(vehicle: Vehicle, record: MaintenanceRecord? = nil, typeId: String? = nil) {
         self.vehicle = vehicle
@@ -44,7 +46,9 @@ struct RecordFormView: View {
     }
 
     private var types: [MaintenanceType] {
-        let relevant = allTypes.filter { $0.applies(to: vehicle.kind) || $0.stableId == originalTypeId }
+        let relevant = allTypes.filter {
+            ($0.applies(to: vehicle.kind) && !$0.isHidden) || $0.stableId == originalTypeId
+        }
         return relevant.filter { !$0.isCustom } + relevant.filter(\.isCustom)
     }
 
@@ -77,16 +81,36 @@ struct RecordFormView: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("キャンセル") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("保存", action: save).disabled(odometer == nil || (typeId == nil && customTitle.nonBlank == nil))
+                    Button("保存", action: confirmAndSave).disabled(odometer == nil || (typeId == nil && customTitle.nonBlank == nil))
                 }
             }
             .onAppear {
                 if choosesFirstType && typeId == nil { typeId = types.first?.stableId }
             }
+            .alert("走行距離が前の記録より小さくなっています", isPresented: .init(
+                get: { lowerThan != nil }, set: { if !$0 { lowerThan = nil } }), presenting: lowerThan
+            ) { _ in
+                Button("保存する", action: save)
+                Button("戻る", role: .cancel) {}
+            } message: { previous in
+                Text("この日付までの記録では\(previous.grouped) kmまで走っています。入力ミスがないか確かめてください。")
+            }
             .alert("この整備記録を削除しますか？", isPresented: $confirmingDelete) {
                 Button("削除", role: .destructive, action: delete)
             }
         }
+    }
+
+    /// Highest odometer among the vehicle's other records up to this record's date.
+    private var previousOdometer: Int? {
+        let day = Day.normalize(date)
+        return (vehicle.records ?? [])
+            .filter { $0.stableId != record?.stableId && $0.date <= day }
+            .map(\.odometer).max()
+    }
+
+    private func confirmAndSave() {
+        if let odometer, let previous = previousOdometer, odometer < previous { lowerThan = previous } else { save() }
     }
 
     private func save() {

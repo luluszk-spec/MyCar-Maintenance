@@ -16,7 +16,8 @@ struct SettingsView: View {
         NavigationStack {
             List {
                 Section {
-                    ImportButton(title: "Web版のデータを取り込む")
+                    ImportButton(title: "データを取り込む")
+                    ExportButton()
                     if types.isEmpty {
                         Button("既定の整備項目を追加", systemImage: "sparkles") {
                             do { try DefaultMaintenanceTypes.insert(into: store.container.mainContext) } catch {
@@ -27,7 +28,7 @@ struct SettingsView: View {
                 } header: {
                     Text("データ")
                 } footer: {
-                    Text("もう一度取り込むと、前に取り込んだ車両・整備項目・記録はWeb版の内容で上書きされます。")
+                    Text("書き出したファイルは、このアプリの「データを取り込む」で読み込めます。前に取り込んだ車両・整備項目・記録は、ファイルの内容で上書きされます。")
                 }
 
                 Section("iCloud") {
@@ -97,12 +98,47 @@ struct ImportButton: View {
                 }
                 Button("キャンセル", role: .cancel) {}
             } message: { file in
-                Text("\(file.user.name ?? file.user.email) さんのデータ\n車両\(file.summary.vehicleCount)台・整備記録\(file.summary.recordCount)件")
+                let owner = file.user.email.isEmpty ? "アプリから書き出したデータ" : "\(file.user.name ?? file.user.email) さんのデータ"
+                Text("\(owner)\n車両\(file.summary.vehicleCount)台・整備記録\(file.summary.recordCount)件")
             }
             .alert("取り込めませんでした", isPresented: .init(
                 get: { errorMessage != nil }, set: { if !$0 { errorMessage = nil } })
             ) {} message: { Text(errorMessage ?? "") }
     }
+}
+
+/// Saves every vehicle, type and record to a JSON file the user picks a place for.
+struct ExportButton: View {
+    @Environment(AppStore.self) private var store
+    @State private var document: JSONFile?
+    @State private var errorMessage: String?
+
+    var body: some View {
+        Button("データを書き出す", systemImage: "square.and.arrow.up") {
+            do { document = JSONFile(data: try Exporter.data(from: store.container.mainContext)) } catch {
+                errorMessage = error.localizedDescription
+            }
+        }
+        .fileExporter(
+            isPresented: .init(get: { document != nil }, set: { if !$0 { document = nil } }),
+            document: document, contentType: .json, defaultFilename: Exporter.filename()
+        ) { result in
+            if case .failure(let error) = result { errorMessage = error.localizedDescription }
+        }
+        .alert("書き出せませんでした", isPresented: .init(
+            get: { errorMessage != nil }, set: { if !$0 { errorMessage = nil } })
+        ) {} message: { Text(errorMessage ?? "") }
+    }
+}
+
+struct JSONFile: FileDocument {
+    static let readableContentTypes: [UTType] = [.json]
+    let data: Data
+
+    init(data: Data) { self.data = data }
+    init(configuration: ReadConfiguration) throws { data = configuration.file.regularFileContents ?? Data() }
+
+    func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper { FileWrapper(regularFileWithContents: data) }
 }
 
 struct ImportResultView: View {
