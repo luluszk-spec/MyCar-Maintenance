@@ -15,6 +15,7 @@ struct HomeView: View {
     @Environment(AppStore.self) private var store
     @State private var draft: RecordDraft?
     @State private var addingVehicle = false
+    @State private var updatingOdometer = false
     @State private var showsOthers = false
 
     var body: some View {
@@ -42,12 +43,17 @@ struct HomeView: View {
                             }
                         }
                     }
-                    Section("車両") {
+                    Section {
                         ForEach(vehicles) { vehicle in
                             NavigationLink(value: vehicle) {
                                 LabeledContent(vehicle.displayName, value: "\(vehicle.currentOdometer.grouped) km")
                             }
                         }
+                        Button("走行距離を更新", systemImage: "gauge.with.dots.needle.67percent") { updatingOdometer = true }
+                    } header: {
+                        Text("車両")
+                    } footer: {
+                        Text("距離で決まる整備の目安は、走行距離が新しいほど正確になります。")
                     }
                 }
             }
@@ -73,6 +79,7 @@ struct HomeView: View {
             }
             .sheet(item: $draft) { RecordFormView(vehicle: $0.vehicle, typeId: $0.typeId) }
             .sheet(isPresented: $addingVehicle) { VehicleFormView(vehicle: nil) }
+            .sheet(isPresented: $updatingOdometer) { OdometerUpdateView(vehicles: vehicles) }
         }
     }
 

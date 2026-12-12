@@ -53,6 +53,7 @@ struct VehicleDetailView: View {
     @State private var draft: RecordDraft?
     @State private var editingRecord: MaintenanceRecord?
     @State private var confirmingDelete = false
+    @State private var confirmingDecrease = false
     @State private var recordToDelete: MaintenanceRecord?
 
     var body: some View {
@@ -80,8 +81,7 @@ struct VehicleDetailView: View {
                     Button("更新") {
                         guard let odometer else { return }
                         NumberField.dismissKeyboard()
-                        store.setOdometer(odometer, for: vehicle)
-                        store.save()
+                        if odometer < vehicle.currentOdometer { confirmingDecrease = true } else { updateOdometer() }
                     }
                     .buttonStyle(.bordered)
                     .disabled(odometer == nil || odometer == vehicle.currentOdometer)
@@ -130,6 +130,12 @@ struct VehicleDetailView: View {
         .sheet(isPresented: $editing) { VehicleFormView(vehicle: vehicle) }
         .sheet(item: $draft) { RecordFormView(vehicle: $0.vehicle, typeId: $0.typeId) }
         .sheet(item: $editingRecord) { RecordFormView(vehicle: vehicle, record: $0) }
+        .alert("走行距離が前回より小さくなります", isPresented: $confirmingDecrease) {
+            Button("更新する", action: updateOdometer)
+            Button("戻る", role: .cancel) {}
+        } message: {
+            Text("前回は\(vehicle.currentOdometer.grouped) kmです。入力ミスがないか確かめてください。")
+        }
         .alert("\(vehicle.name) を削除しますか？", isPresented: $confirmingDelete) {
             Button("削除", role: .destructive) {
                 dismiss()
@@ -147,6 +153,12 @@ struct VehicleDetailView: View {
                 store.save()
             }
         }
+    }
+
+    private func updateOdometer() {
+        guard let odometer else { return }
+        store.setOdometer(odometer, for: vehicle)
+        store.save()
     }
 
     @ViewBuilder

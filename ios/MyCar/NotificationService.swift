@@ -38,7 +38,7 @@ final class NotificationService: NSObject, UNUserNotificationCenterDelegate {
             vehicles: vehicles.map {
                 .init(id: $0.stableId, name: $0.name, type: $0.typeRaw, records: $0.reminderRecords)
             },
-            types: types.map(\.reminderInput))
+            types: types.filter { !$0.isHidden }.map(\.reminderInput))
         for item in plan {
             center.add(UNNotificationRequest(
                 identifier: item.id, content: content(item.title, item.body),
