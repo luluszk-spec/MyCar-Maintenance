@@ -38,6 +38,15 @@ struct Reminder: Identifiable {
     }
 }
 
+enum CheckWording {
+    /// "タイヤ空気圧を確認"; a name that already ends in 確認 is used as it is.
+    static func title(_ name: String) -> String { name.hasSuffix("確認") ? name : "\(name)を確認" }
+
+    static func dueMessage(_ name: String) -> String {
+        name.hasSuffix("確認") ? "\(name)の時期です" : "\(name)を確認する時期です"
+    }
+}
+
 enum ReminderEngine {
     struct TypeInput {
         var id: String

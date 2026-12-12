@@ -45,7 +45,7 @@ enum NotificationPlanner {
                     var components = Day.calendar.dateComponents([.year, .month, .day], from: day)
                     components.hour = hour
                     guard let fireDate = local.date(from: components), fireDate > now else { continue }
-                    let body = if type.isCheckOnly { "\(type.name)を確認する時期です" }
+                    let body = if type.isCheckOnly { CheckWording.dueMessage(type.name) }
                         else if lead == 0 { "\(type.name)の期限日です" }
                         else { "\(type.name)の期限まであと\(lead)日です（\(Day.format(due))）" }
                     result.append(.init(

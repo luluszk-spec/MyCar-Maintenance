@@ -70,6 +70,20 @@ final class AppStore {
         }
     }
 
+    /// Records a check-only type as done today at the vehicle's current odometer.
+    func recordCheck(typeId: String, for vehicle: Vehicle) {
+        let context = container.mainContext
+        let descriptor = FetchDescriptor<MaintenanceType>(predicate: #Predicate { $0.stableId == typeId })
+        guard let type = try? context.fetch(descriptor).first else { return }
+        let record = MaintenanceRecord(date: Day.today(), odometer: vehicle.currentOdometer)
+        context.insert(record)
+        record.vehicle = vehicle
+        record.vehicleLegacyId = vehicle.legacyId
+        record.maintenanceType = type
+        record.typeName = type.name
+        save()
+    }
+
     /// Updates the odometer and notifies about distance limits it crossed.
     func setOdometer(_ value: Int, for vehicle: Vehicle) {
         let types = (try? container.mainContext.fetch(FetchDescriptor<MaintenanceType>())) ?? []

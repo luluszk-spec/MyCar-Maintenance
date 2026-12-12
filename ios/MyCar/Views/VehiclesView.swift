@@ -50,7 +50,8 @@ struct VehicleDetailView: View {
 
     @State private var odometer: Int?
     @State private var editing = false
-    @State private var addingRecord = false
+    @State private var draft: RecordDraft?
+    @State private var editingRecord: MaintenanceRecord?
     @State private var confirmingDelete = false
     @State private var recordToDelete: MaintenanceRecord?
 
@@ -91,10 +92,10 @@ struct VehicleDetailView: View {
             if !items.isEmpty {
                 let unrecorded = items.filter { $0.lastDone == nil }
                 Section("メンテナンス項目") {
-                    ForEach(items.filter { $0.lastDone != nil }) { MaintenanceItemRow(item: $0) }
+                    ForEach(items.filter { $0.lastDone != nil }, content: itemRow)
                     if !unrecorded.isEmpty {
                         DisclosureGroup("記録のない項目 \(unrecorded.count)件") {
-                            ForEach(unrecorded) { MaintenanceItemRow(item: $0) }
+                            ForEach(unrecorded, content: itemRow)
                         }
                     }
                 }
@@ -123,11 +124,12 @@ struct VehicleDetailView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             Button("編集") { editing = true }
-            Button("整備記録を追加", systemImage: "plus") { addingRecord = true }
+            Button("整備記録を追加", systemImage: "plus") { draft = RecordDraft(vehicle: vehicle) }
         }
         .onChange(of: vehicle.currentOdometer, initial: true) { _, new in odometer = new }
         .sheet(isPresented: $editing) { VehicleFormView(vehicle: vehicle) }
-        .sheet(isPresented: $addingRecord) { RecordFormView(vehicle: vehicle) }
+        .sheet(item: $draft) { RecordFormView(vehicle: $0.vehicle, typeId: $0.typeId) }
+        .sheet(item: $editingRecord) { RecordFormView(vehicle: vehicle, record: $0) }
         .alert("\(vehicle.name) を削除しますか？", isPresented: $confirmingDelete) {
             Button("削除", role: .destructive) {
                 dismiss()
@@ -152,13 +154,28 @@ struct VehicleDetailView: View {
         if let value { LabeledContent(title, value: value) }
     }
 
-    private func recordRow(_ record: MaintenanceRecord) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(record.title).font(.body).foregroundStyle(.primary)
-            Text(record.detailLine).font(.subheadline).foregroundStyle(.secondary)
-            if let memo = record.memo { Text(memo).font(.subheadline).foregroundStyle(.secondary) }
+    /// Tapping opens the record form with this type chosen.
+    private func itemRow(_ item: ReminderEngine.Item) -> some View {
+        Button { draft = RecordDraft(vehicle: vehicle, typeId: item.type.id) } label: {
+            MaintenanceItemRow(item: item).foregroundStyle(Color.primary)
         }
-        .foregroundStyle(Color.primary)
+        .swipeActions {
+            if item.type.isCheckOnly {
+                Button("確認済み", systemImage: "checkmark") { store.recordCheck(typeId: item.type.id, for: vehicle) }
+                    .tint(.green)
+            }
+        }
+    }
+
+    private func recordRow(_ record: MaintenanceRecord) -> some View {
+        Button { editingRecord = record } label: {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(record.title).font(.body).foregroundStyle(.primary)
+                Text(record.detailLine).font(.subheadline).foregroundStyle(.secondary)
+                if let memo = record.memo { Text(memo).font(.subheadline).foregroundStyle(.secondary) }
+            }
+            .foregroundStyle(Color.primary)
+        }
         .swipeActions {
             Button("削除") { recordToDelete = record }.tint(.red)
         }

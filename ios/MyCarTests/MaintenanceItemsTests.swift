@@ -49,4 +49,11 @@ final class MaintenanceItemsTests: XCTestCase {
         XCTAssertNotNil(due.reminder)
         XCTAssertNil(due.nextCheck)
     }
+
+    func testCheckWordingAvoidsDoubleKakunin() {
+        XCTAssertEqual(CheckWording.title("タイヤ空気圧"), "タイヤ空気圧を確認")
+        XCTAssertEqual(CheckWording.title("ワイパー確認"), "ワイパー確認")
+        XCTAssertEqual(CheckWording.dueMessage("タイヤ空気圧"), "タイヤ空気圧を確認する時期です")
+        XCTAssertEqual(CheckWording.dueMessage("ワイパー確認"), "ワイパー確認の時期です")
+    }
 }

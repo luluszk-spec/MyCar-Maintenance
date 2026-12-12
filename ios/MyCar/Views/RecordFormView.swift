@@ -1,23 +1,50 @@
 import SwiftData
 import SwiftUI
 
+/// A request to open the record form for a vehicle, optionally with a type already chosen.
+struct RecordDraft: Identifiable {
+    let vehicle: Vehicle
+    var typeId: String?
+    var id: String { "\(vehicle.stableId)-\(typeId ?? "")" }
+}
+
+/// Adds a record, or edits and deletes an existing one.
 struct RecordFormView: View {
     @Environment(AppStore.self) private var store
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
     @Query(sort: MaintenanceType.listOrder) private var allTypes: [MaintenanceType]
     let vehicle: Vehicle
+    private let record: MaintenanceRecord?
+    /// Kept so the picker can still list a type that no longer applies to the vehicle.
+    private let originalTypeId: String?
+    private let choosesFirstType: Bool
 
     /// stableId of the selected type; nil means free text.
     @State private var typeId: String?
-    @State private var customTitle = ""
-    @State private var date = Day.today()
+    @State private var customTitle: String
+    @State private var date: Date
     @State private var odometer: Int?
     @State private var cost: Int?
-    @State private var memo = ""
+    @State private var memo: String
+    @State private var confirmingDelete = false
+
+    init(vehicle: Vehicle, record: MaintenanceRecord? = nil, typeId: String? = nil) {
+        self.vehicle = vehicle
+        self.record = record
+        let selected = record.map { $0.maintenanceType?.stableId } ?? typeId
+        originalTypeId = selected
+        choosesFirstType = record == nil && typeId == nil
+        _typeId = State(initialValue: selected)
+        _customTitle = State(initialValue: record?.maintenanceType == nil ? record?.customTitle ?? record?.typeName ?? "" : "")
+        _date = State(initialValue: record?.date ?? Day.today())
+        _odometer = State(initialValue: record?.odometer ?? vehicle.currentOdometer)
+        _cost = State(initialValue: record?.cost)
+        _memo = State(initialValue: record?.memo ?? "")
+    }
 
     private var types: [MaintenanceType] {
-        let relevant = allTypes.filter { $0.applies(to: vehicle.kind) }
+        let relevant = allTypes.filter { $0.applies(to: vehicle.kind) || $0.stableId == originalTypeId }
         return relevant.filter { !$0.isCustom } + relevant.filter(\.isCustom)
     }
 
@@ -39,8 +66,13 @@ struct RecordFormView: View {
                 Section("メモ（任意）") {
                     TextField("メモ", text: $memo, axis: .vertical).lineLimit(3...)
                 }
+                if record != nil {
+                    Section {
+                        Button("この記録を削除", role: .destructive) { confirmingDelete = true }
+                    }
+                }
             }
-            .navigationTitle("整備記録を追加")
+            .navigationTitle(record == nil ? "整備記録を追加" : "整備記録を編集")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("キャンセル") { dismiss() } }
@@ -49,8 +81,10 @@ struct RecordFormView: View {
                 }
             }
             .onAppear {
-                typeId = types.first?.stableId
-                odometer = vehicle.currentOdometer
+                if choosesFirstType && typeId == nil { typeId = types.first?.stableId }
+            }
+            .alert("この整備記録を削除しますか？", isPresented: $confirmingDelete) {
+                Button("削除", role: .destructive, action: delete)
             }
         }
     }
@@ -60,17 +94,28 @@ struct RecordFormView: View {
         let type = typeId.flatMap { id in allTypes.first { $0.stableId == id } }
         guard type != nil || customTitle.nonBlank != nil else { return }
 
-        let record = MaintenanceRecord(date: Day.normalize(date), odometer: odometer)
-        context.insert(record)
-        record.vehicle = vehicle
-        record.vehicleLegacyId = vehicle.legacyId
-        record.maintenanceType = type
-        record.typeName = type?.name
-        record.customTitle = type == nil ? customTitle.nonBlank : nil
-        record.cost = cost
-        record.memo = memo.nonBlank
+        let target = record ?? MaintenanceRecord()
+        if record == nil {
+            context.insert(target)
+            target.vehicle = vehicle
+            target.vehicleLegacyId = vehicle.legacyId
+        }
+        target.date = Day.normalize(date)
+        target.odometer = odometer
+        target.maintenanceType = type
+        target.typeName = type?.name
+        target.customTitle = type == nil ? customTitle.nonBlank : nil
+        target.cost = cost
+        target.memo = memo.nonBlank
         if odometer > vehicle.currentOdometer { store.setOdometer(odometer, for: vehicle) }
         store.save()
         dismiss()
+    }
+
+    private func delete() {
+        guard let record else { return }
+        dismiss()
+        context.delete(record)
+        store.save()
     }
 }

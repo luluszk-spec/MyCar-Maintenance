@@ -96,10 +96,15 @@ struct VehiclePhoto: View {
 struct ReminderRow: View {
     let reminder: Reminder
     var vehicleName: String?
+    /// Shown inside an expanded check-only row.
+    var markChecked: (() -> Void)?
 
     var body: some View {
         if reminder.isCheckOnly {
             DisclosureGroup {
+                if let markChecked {
+                    Button("確認済みにする（今日・現在の走行距離）", systemImage: "checkmark.circle", action: markChecked)
+                }
                 ForEach(reminder.history) { entry in
                     VStack(alignment: .leading, spacing: 2) {
                         Text([Day.format(entry.date), "\(entry.odometer.grouped) km", entry.cost.map { "¥\($0.grouped)" }]
@@ -110,7 +115,7 @@ struct ReminderRow: View {
                     .foregroundStyle(.secondary)
                 }
             } label: {
-                label(title: "\(reminder.typeName)を確認", icon: "magnifyingglass.circle.fill", color: .orange, detail: nil)
+                label(title: CheckWording.title(reminder.typeName), icon: "magnifyingglass.circle.fill", color: .orange, detail: nil)
             }
         } else {
             switch reminder.level {
