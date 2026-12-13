@@ -35,7 +35,7 @@ final class ImporterTests: XCTestCase {
     func testImportedTypesKeepWebOrder() throws {
         _ = try Importer.run(sample(), in: context)
         let names = try context.fetch(FetchDescriptor(sortBy: MaintenanceType.listOrder)).map(\.name)
-        XCTAssertEqual(names, DefaultMaintenanceTypes.all.map(\.name) + ["ワイパー確認"])
+        XCTAssertEqual(names, try sample().maintenanceTypes.map(\.name))
     }
 
     func testImportingTwiceUpdatesInPlace() throws {
@@ -63,7 +63,10 @@ final class ImporterTests: XCTestCase {
 
         let result = try Importer.run(sample(), in: context)
         XCTAssertTrue(result.matches)
-        XCTAssertEqual(try all(MaintenanceType.self).count, 21)
+        // Defaults the file also has are absorbed; the others stay alongside the file's types.
+        let fileKeys = Set(try sample().maintenanceTypes.map { "\($0.vehicleType ?? "")|\($0.name)" })
+        let localOnly = DefaultMaintenanceTypes.all.count { !fileKeys.contains("\($0.kind.rawValue)|\($0.name)") }
+        XCTAssertEqual(try all(MaintenanceType.self).count, 21 + localOnly)
         XCTAssertEqual(record.maintenanceType?.name, "車検")
         XCTAssertNotNil(record.maintenanceType?.legacyId)
     }
@@ -106,9 +109,10 @@ final class ImporterTests: XCTestCase {
         let name = newer.name
 
         try DataHousekeeping.run(in: context)
-        XCTAssertEqual(try all(MaintenanceType.self).count, 20)
+        let count = DefaultMaintenanceTypes.all.count
+        XCTAssertEqual(try all(MaintenanceType.self).count, count)
         XCTAssertEqual(record.maintenanceType?.name, name)
-        XCTAssertEqual(record.maintenanceType?.createdAt, Date(timeIntervalSince1970: 19))
+        XCTAssertEqual(record.maintenanceType?.createdAt, Date(timeIntervalSince1970: Double(count - 1)))
     }
 
     func testSameFileImportedOnTwoDevicesIsMerged() throws {
@@ -188,5 +192,18 @@ final class ImporterTests: XCTestCase {
         XCTAssertFalse(car.reminders(types: types).contains { $0.typeName == "オイル交換" })
         XCTAssertFalse(car.maintenanceItems(types: types).contains { $0.type.name == "オイル交換" })
         XCTAssertEqual(car.records?.filter { $0.title == "オイル交換" }.count, 2)
+    }
+
+    func testDefaultTypesAreUniqueAndUsable() throws {
+        try DefaultMaintenanceTypes.insert(into: context)
+        let types = try all(MaintenanceType.self)
+        XCTAssertEqual(types.count, DefaultMaintenanceTypes.all.count)
+        XCTAssertEqual(Set(types.map(DataHousekeeping.typeKey)).count, types.count)
+        for type in types {
+            XCTAssertTrue(type.intervalKm != nil || type.intervalMonths != nil, type.name)
+            if type.isCheckOnly { XCTAssertNil(type.intervalKm, type.name); XCTAssertNotNil(type.intervalMonths, type.name) }
+        }
+        XCTAssertEqual(types.first { $0.name == "スパークプラグ交換" && $0.kind == .car }?.intervalKm, 100_000)
+        XCTAssertEqual(CheckWording.title("ブレーキパッド"), "ブレーキパッドを確認")
     }
 }

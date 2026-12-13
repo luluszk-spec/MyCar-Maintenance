@@ -1,29 +1,48 @@
 import Foundation
 import SwiftData
 
-/// Same list as the web app's src/lib/defaultMaintenanceTypes.ts.
+/// Types offered to a new user. Values are general guidance that suits most vehicles, erring on
+/// the early side; users adjust them to their owner's manual. Items whose interval varies widely
+/// between vehicles are check-only, so the app asks for a look instead of a fixed replacement.
+/// Changing this list affects new users only: existing types are never overwritten.
 enum DefaultMaintenanceTypes {
-    static let all: [(name: String, kind: VehicleKind, km: Int?, months: Int?)] = [
-        ("オイル交換", .car, 5000, 6),
-        ("オイルフィルター交換", .car, 10_000, 12),
-        ("車検", .car, nil, 24),
-        ("タイヤ交換", .car, 30_000, 60),
-        ("バッテリー交換", .car, nil, 36),
-        ("ブレーキパッド交換", .car, 20_000, nil),
-        ("ブレーキフルード交換", .car, nil, 24),
-        ("冷却水（クーラント）交換", .car, nil, 24),
-        ("エアフィルター交換", .car, 20_000, 12),
-        ("スパークプラグ交換", .car, 20_000, nil),
-        ("オイル交換", .motorcycle, 3000, 6),
-        ("オイルフィルター交換", .motorcycle, 6000, 12),
-        ("車検", .motorcycle, nil, 24),
-        ("タイヤ交換", .motorcycle, 15_000, 36),
-        ("バッテリー交換", .motorcycle, nil, 24),
-        ("ブレーキパッド交換", .motorcycle, 10_000, nil),
-        ("ブレーキフルード交換", .motorcycle, nil, 24),
-        ("チェーン・スプロケット交換", .motorcycle, 15_000, nil),
-        ("エアフィルター交換", .motorcycle, 10_000, 12),
-        ("スパークプラグ交換", .motorcycle, 10_000, nil),
+    struct Item {
+        let name: String
+        let kind: VehicleKind
+        var km: Int?
+        var months: Int?
+        var checkOnly = false
+    }
+
+    static let all: [Item] = [
+        .init(name: "オイル交換", kind: .car, km: 5000, months: 6),
+        .init(name: "オイルフィルター交換", kind: .car, km: 10_000, months: 12),
+        .init(name: "12ヶ月点検", kind: .car, months: 12),
+        .init(name: "車検", kind: .car, months: 24),
+        .init(name: "タイヤ空気圧", kind: .car, months: 1, checkOnly: true),
+        .init(name: "タイヤローテーション", kind: .car, km: 10_000),
+        .init(name: "タイヤ交換", kind: .car, km: 30_000, months: 60),
+        .init(name: "バッテリー交換", kind: .car, months: 36),
+        .init(name: "ブレーキパッド", kind: .car, months: 12, checkOnly: true),
+        .init(name: "ブレーキフルード交換", kind: .car, months: 24),
+        .init(name: "冷却水（クーラント）", kind: .car, months: 24, checkOnly: true),
+        .init(name: "エアフィルター交換", kind: .car, km: 20_000, months: 12),
+        .init(name: "エアコンフィルター交換", kind: .car, km: 15_000, months: 12),
+        .init(name: "スパークプラグ交換", kind: .car, km: 100_000),
+        .init(name: "ワイパーゴム交換", kind: .car, months: 12),
+        .init(name: "オイル交換", kind: .motorcycle, km: 3000, months: 6),
+        .init(name: "オイルフィルター交換", kind: .motorcycle, km: 6000, months: 12),
+        .init(name: "12ヶ月点検", kind: .motorcycle, months: 12),
+        .init(name: "車検", kind: .motorcycle, months: 24),
+        .init(name: "タイヤ空気圧", kind: .motorcycle, months: 1, checkOnly: true),
+        .init(name: "タイヤ交換", kind: .motorcycle, km: 15_000, months: 36),
+        .init(name: "チェーン清掃・注油", kind: .motorcycle, km: 1000),
+        .init(name: "チェーン・スプロケット交換", kind: .motorcycle, km: 15_000),
+        .init(name: "バッテリー交換", kind: .motorcycle, months: 24),
+        .init(name: "ブレーキパッド", kind: .motorcycle, months: 12, checkOnly: true),
+        .init(name: "ブレーキフルード交換", kind: .motorcycle, months: 24),
+        .init(name: "エアフィルター交換", kind: .motorcycle, km: 10_000, months: 12),
+        .init(name: "スパークプラグ交換", kind: .motorcycle, km: 10_000),
     ]
 
     /// Adds the defaults that are not present yet.
@@ -32,6 +51,7 @@ enum DefaultMaintenanceTypes {
         for (index, item) in all.enumerated() {
             let type = MaintenanceType(
                 name: item.name, kind: item.kind, intervalKm: item.km, intervalMonths: item.months)
+            type.isCheckOnly = item.checkOnly
             // Lists sort by createdAt, so space the timestamps to keep this order.
             type.createdAt = now.addingTimeInterval(Double(index) / 1000)
             if !existing.contains(DataHousekeeping.typeKey(type)) { context.insert(type) }

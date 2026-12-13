@@ -22,6 +22,11 @@ struct MaintenanceTypesView: View {
                 .listRowBackground(Color.clear)
                 .listRowInsets(EdgeInsets())
 
+                Section {
+                    Text("最初の間隔は一般的な目安です。車種によって大きく違うので、取扱説明書やメンテナンスノートの間隔に合わせて直してください。使わない項目は、開いて「この項目を使う」をオフにできます。")
+                        .font(.footnote).foregroundStyle(.secondary)
+                }
+
                 section("既定の項目", visible.filter { !$0.isCustom && !$0.isHidden })
                 section("追加した項目", visible.filter { $0.isCustom && !$0.isHidden })
                 section("使わない項目", visible.filter(\.isHidden))
