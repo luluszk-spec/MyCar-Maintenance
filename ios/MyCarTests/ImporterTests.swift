@@ -205,5 +205,8 @@ final class ImporterTests: XCTestCase {
         }
         XCTAssertEqual(types.first { $0.name == "スパークプラグ交換" && $0.kind == .car }?.intervalKm, 100_000)
         XCTAssertEqual(CheckWording.title("ブレーキパッド"), "ブレーキパッドを確認")
+        let bike = Set(types.filter { $0.kind == .motorcycle }.map(\.name))
+        XCTAssertTrue(bike.isSuperset(of: ["タイヤ交換（前）", "タイヤ交換（後）", "冷却水（クーラント）"]))
+        XCTAssertFalse(bike.contains("タイヤ交換"))
     }
 }

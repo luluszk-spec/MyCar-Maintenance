@@ -35,12 +35,15 @@ enum DefaultMaintenanceTypes {
         .init(name: "12ヶ月点検", kind: .motorcycle, months: 12),
         .init(name: "車検", kind: .motorcycle, months: 24),
         .init(name: "タイヤ空気圧", kind: .motorcycle, months: 1, checkOnly: true),
-        .init(name: "タイヤ交換", kind: .motorcycle, km: 15_000, months: 36),
-        .init(name: "チェーン清掃・注油", kind: .motorcycle, km: 1000),
-        .init(name: "チェーン・スプロケット交換", kind: .motorcycle, km: 15_000),
+        // The rear tyre wears about twice as fast as the front.
+        .init(name: "タイヤ交換（前）", kind: .motorcycle, km: 20_000, months: 48),
+        .init(name: "タイヤ交換（後）", kind: .motorcycle, km: 12_000, months: 48),
+        .init(name: "チェーン清掃・注油・張り確認", kind: .motorcycle, km: 1000),
+        .init(name: "チェーン・スプロケット交換", kind: .motorcycle, km: 20_000),
         .init(name: "バッテリー交換", kind: .motorcycle, months: 24),
         .init(name: "ブレーキパッド", kind: .motorcycle, months: 12, checkOnly: true),
         .init(name: "ブレーキフルード交換", kind: .motorcycle, months: 24),
+        .init(name: "冷却水（クーラント）", kind: .motorcycle, months: 24, checkOnly: true),
         .init(name: "エアフィルター交換", kind: .motorcycle, km: 10_000, months: 12),
         .init(name: "スパークプラグ交換", kind: .motorcycle, km: 10_000),
     ]
