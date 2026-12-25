@@ -93,6 +93,26 @@ struct VehiclePhoto: View {
     }
 }
 
+/// Small photo for vehicle rows; falls back to the vehicle kind's emoji.
+struct VehicleThumbnail: View {
+    let vehicle: Vehicle
+
+    var body: some View {
+        RoundedRectangle(cornerRadius: 8)
+            .fill(Color(.tertiarySystemFill))
+            .frame(width: 64, height: 48)
+            .overlay {
+                if let data = vehicle.photoData, let image = UIImage(data: data) {
+                    Image(uiImage: image).resizable().scaledToFill()
+                } else {
+                    Text(vehicle.kind.emoji).font(.title2)
+                }
+            }
+            .clipShape(RoundedRectangle(cornerRadius: 8))
+            .accessibilityHidden(true)
+    }
+}
+
 struct ReminderRow: View {
     let reminder: Reminder
     var vehicleName: String?

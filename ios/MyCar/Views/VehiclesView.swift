@@ -1,39 +1,6 @@
 import SwiftData
 import SwiftUI
 
-struct VehiclesView: View {
-    @Query(sort: \Vehicle.createdAt) private var vehicles: [Vehicle]
-    @State private var adding = false
-
-    var body: some View {
-        NavigationStack {
-            List(vehicles) { vehicle in
-                Section {
-                    VehiclePhoto(data: vehicle.photoData).listRowInsets(EdgeInsets())
-                    NavigationLink(value: vehicle) {
-                        HStack {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(vehicle.displayName).font(.headline)
-                                Text(vehicle.summaryLine).font(.subheadline).foregroundStyle(.secondary)
-                            }
-                            Spacer()
-                            Text("\(vehicle.currentOdometer.grouped) km").foregroundStyle(.secondary)
-                        }
-                    }
-                }
-            }
-            .listSectionSpacing(.compact)
-            .overlay {
-                if vehicles.isEmpty { ContentUnavailableView("まだ車両が登録されていません", systemImage: "car") }
-            }
-            .navigationTitle("車両")
-            .navigationDestination(for: Vehicle.self) { VehicleDetailView(vehicle: $0) }
-            .toolbar { Button("車両を追加", systemImage: "plus") { adding = true } }
-            .sheet(isPresented: $adding) { VehicleFormView(vehicle: nil) }
-        }
-    }
-}
-
 extension Vehicle {
     var summaryLine: String {
         let model = [make, modelName, year.map { "(\(String($0)))" }].compactMap { $0 }.joined(separator: " ")

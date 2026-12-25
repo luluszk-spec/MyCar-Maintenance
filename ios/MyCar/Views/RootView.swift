@@ -14,10 +14,9 @@ struct RootView: View {
             if onboarded || !types.isEmpty {
                 TabView(selection: $tab) {
                     HomeView().tabItem { Label("ホーム", systemImage: "house") }.tag(0)
-                    VehiclesView().tabItem { Label("車両", systemImage: "car") }.tag(1)
-                    MaintenanceTypesView().tabItem { Label("整備項目", systemImage: "wrench.and.screwdriver") }.tag(2)
-                    CostsView().tabItem { Label("コスト", systemImage: "yensign.circle") }.tag(3)
-                    SettingsView().tabItem { Label("設定", systemImage: "gearshape") }.tag(4)
+                    MaintenanceTypesView().tabItem { Label("整備項目", systemImage: "wrench.and.screwdriver") }.tag(1)
+                    CostsView().tabItem { Label("コスト", systemImage: "yensign.circle") }.tag(2)
+                    SettingsView().tabItem { Label("設定", systemImage: "gearshape") }.tag(3)
                 }
                 .task {
                     onboarded = true
