@@ -46,10 +46,19 @@ struct HomeView: View {
                     Section {
                         ForEach(vehicles) { vehicle in
                             NavigationLink(value: vehicle) {
-                                LabeledContent(vehicle.displayName, value: "\(vehicle.currentOdometer.grouped) km")
+                                HStack(spacing: 12) {
+                                    VehicleThumbnail(vehicle: vehicle)
+                                    VStack(alignment: .leading, spacing: 2) {
+                                        Text(vehicle.name).font(.headline)
+                                        Text(vehicle.summaryLine).font(.subheadline).foregroundStyle(.secondary)
+                                    }
+                                    Spacer()
+                                    Text("\(vehicle.currentOdometer.grouped) km").foregroundStyle(.secondary)
+                                }
                             }
                         }
                         Button("走行距離を更新", systemImage: "gauge.with.dots.needle.67percent") { updatingOdometer = true }
+                        Button("車両を追加", systemImage: "plus.circle") { addingVehicle = true }
                     } header: {
                         Text("車両")
                     } footer: {
