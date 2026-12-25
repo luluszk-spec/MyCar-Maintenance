@@ -93,75 +93,6 @@ struct VehiclePhoto: View {
     }
 }
 
-/// Small photo for vehicle rows; falls back to the vehicle kind's emoji.
-struct VehicleThumbnail: View {
-    let vehicle: Vehicle
-
-    var body: some View {
-        RoundedRectangle(cornerRadius: 8)
-            .fill(Color(.tertiarySystemFill))
-            .frame(width: 64, height: 48)
-            .overlay {
-                if let data = vehicle.photoData, let image = UIImage(data: data) {
-                    Image(uiImage: image).resizable().scaledToFill()
-                } else {
-                    Text(vehicle.kind.emoji).font(.title2)
-                }
-            }
-            .clipShape(RoundedRectangle(cornerRadius: 8))
-            .accessibilityHidden(true)
-    }
-}
-
-struct ReminderRow: View {
-    let reminder: Reminder
-    var vehicleName: String?
-    /// Shown inside an expanded check-only row.
-    var markChecked: (() -> Void)?
-
-    var body: some View {
-        if reminder.isCheckOnly {
-            DisclosureGroup {
-                if let markChecked {
-                    Button("確認済みにする（今日・現在の走行距離）", systemImage: "checkmark.circle", action: markChecked)
-                }
-                ForEach(reminder.history) { entry in
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text([Day.format(entry.date), "\(entry.odometer.grouped) km", entry.cost.map { "¥\($0.grouped)" }]
-                            .compactMap { $0 }.joined(separator: " ・ "))
-                        if let memo = entry.memo { Text(memo) }
-                    }
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                }
-            } label: {
-                label(title: CheckWording.title(reminder.typeName), icon: "magnifyingglass.circle.fill", color: .orange, detail: nil)
-            }
-        } else {
-            switch reminder.level {
-            case .overdue:
-                label(title: reminder.typeName, icon: "exclamationmark.circle.fill", color: .red, detail: reminder.remainingText)
-            case .soon:
-                label(title: reminder.typeName, icon: "clock.fill", color: .orange, detail: reminder.remainingText)
-            case .ok:
-                label(title: reminder.typeName, icon: "checkmark.circle", color: .secondary, detail: reminder.remainingText)
-            }
-        }
-    }
-
-    private func label(title: String, icon: String, color: Color, detail: String?) -> some View {
-        HStack(spacing: 12) {
-            Image(systemName: icon).foregroundStyle(color).font(.title3).accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title)
-                if let line = [vehicleName, detail].compactMap({ $0 }).joinedOrNil {
-                    Text(line).font(.subheadline).foregroundStyle(.secondary)
-                }
-            }
-        }
-    }
-}
-
 /// One maintenance type with when it is next due, for the vehicle's maintenance list.
 struct MaintenanceItemRow: View {
     let item: ReminderEngine.Item
@@ -216,10 +147,6 @@ struct MaintenanceItemRow: View {
         }
         .accessibilityElement(children: .combine)
     }
-}
-
-private extension [String] {
-    var joinedOrNil: String? { isEmpty ? nil : joined(separator: " ・ ") }
 }
 
 extension String {
