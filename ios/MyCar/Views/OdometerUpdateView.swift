@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Updates the odometer of every vehicle at once, from the home screen.
+/// Updates the odometer of the given vehicles; the home screen opens it for one vehicle.
 struct OdometerUpdateView: View {
     @Environment(AppStore.self) private var store
     @Environment(\.dismiss) private var dismiss
