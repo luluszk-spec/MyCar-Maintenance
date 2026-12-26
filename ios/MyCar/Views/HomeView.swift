@@ -49,6 +49,8 @@ struct HomeView: View {
                 }
             }
             .navigationTitle("ホーム")
+            // Puts the large title on the same line as the add button, leaving more room for the cards.
+            .toolbarTitleDisplayMode(.inlineLarge)
             .navigationDestination(for: Vehicle.self) { VehicleDetailView(vehicle: $0) }
             .toolbar {
                 if vehicles.count == 1 {
