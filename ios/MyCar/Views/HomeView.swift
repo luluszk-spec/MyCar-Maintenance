@@ -104,7 +104,7 @@ private struct VehicleCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             NavigationLink(value: vehicle) {
-                VehicleBanner(vehicle: vehicle).overlay(alignment: .topLeading) { counts.padding(10) }
+                VehicleBanner(vehicle: vehicle)
             }
             .buttonStyle(.plain)
 
@@ -150,17 +150,6 @@ private struct VehicleCard: View {
         .background(Color(.secondarySystemGroupedBackground))
         .clipShape(RoundedRectangle(cornerRadius: 16))
     }
-
-    /// Totals on the photo, so the state reads at a glance while scrolling.
-    @ViewBuilder
-    private var counts: some View {
-        let overdue = reminders.filter { !$0.isCheckOnly && $0.level == .overdue }.count
-        let soon = reminders.count - overdue
-        HStack(spacing: 6) {
-            if overdue > 0 { CountBadge(text: "期限超過 \(overdue)", icon: "exclamationmark.circle", color: .red) }
-            if soon > 0 { CountBadge(text: "そろそろ \(soon)", icon: "clock", color: .orange) }
-        }
-    }
 }
 
 /// The 16:9 photo, or the vehicle kind's emoji when there is none.
@@ -180,21 +169,6 @@ struct VehicleBanner: View {
             .clipped()
             .contentShape(Rectangle())
             .accessibilityLabel("\(vehicle.name)の詳細")
-    }
-}
-
-private struct CountBadge: View {
-    let text: String
-    let icon: String
-    let color: Color
-
-    var body: some View {
-        Label(text, systemImage: icon)
-            .font(.caption.weight(.semibold))
-            .foregroundStyle(.white)
-            .padding(.horizontal, 8)
-            .padding(.vertical, 4)
-            .background(color, in: Capsule())
     }
 }
 
