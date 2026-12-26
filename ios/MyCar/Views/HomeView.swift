@@ -34,11 +34,6 @@ struct HomeView: View {
                         Button("車両を追加", systemImage: "plus.circle") { addingVehicle = true }
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .padding(.horizontal, 4)
-                        Text("距離で決まる整備の目安は、走行距離が新しいほど正確になります。走行距離をタップすると更新できます。")
-                            .font(.footnote)
-                            .foregroundStyle(.secondary)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(.horizontal, 4)
                     }
                 }
                 .padding()
