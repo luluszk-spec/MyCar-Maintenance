@@ -30,7 +30,7 @@ final class AppStore {
         #endif
         usesCloud = !inMemory
         var backupFolder: @Sendable () -> URL? = { nil }
-        if !inMemory { backupFolder = BackupService.iCloudDriveFolder }
+        if !inMemory { backupFolder = { BackupService.iCloudDriveFolder() } }
         #if DEBUG
         if let path = environment["MYCAR_BACKUP_DIR"] { backupFolder = { URL(filePath: path) } }
         #endif
@@ -78,6 +78,8 @@ final class AppStore {
     }
 
     func backUpIfDue() async { await backup.runIfDue(from: container.mainContext) }
+
+    func backUpNow() async -> BackupService.Outcome { await backup.run(from: container.mainContext) }
 
     /// Records a check-only type as done today at the vehicle's current odometer.
     func recordCheck(typeId: String, for vehicle: Vehicle) {

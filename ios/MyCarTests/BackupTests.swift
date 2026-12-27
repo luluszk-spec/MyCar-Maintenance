@@ -68,6 +68,31 @@ final class BackupTests: XCTestCase {
         XCTAssertEqual(names().count, 2)
     }
 
+    func testManualBackupIgnoresIntervalAndSwitchButSkipsUnchangedData() async throws {
+        let backup = service()
+        var outcome = await backup.run(from: context, now: start)
+        XCTAssertEqual(outcome, .empty)
+
+        try importSample()
+        defaults.set(false, forKey: BackupService.enabledKey)
+        outcome = await backup.run(from: context, now: start)
+        XCTAssertEqual(outcome, .saved)
+        outcome = await backup.run(from: context, now: start.addingTimeInterval(60))
+        XCTAssertEqual(outcome, .unchanged)
+        XCTAssertEqual(backup.lastBackup, start)
+
+        try XCTUnwrap(context.fetch(FetchDescriptor<Vehicle>()).first).currentOdometer += 1
+        outcome = await backup.run(from: context, now: start.addingTimeInterval(120))
+        XCTAssertEqual(outcome, .saved)
+        XCTAssertEqual(names().count, 2)
+
+        // A deleted backup is made again even without changes.
+        for name in names() { try FileManager.default.removeItem(at: folder.appending(path: name)) }
+        outcome = await backup.run(from: context, now: start.addingTimeInterval(180))
+        XCTAssertEqual(outcome, .saved)
+        XCTAssertEqual(names().count, 1)
+    }
+
     func testDoesNothingWhenOffOrEmpty() async throws {
         await service().runIfDue(from: context, now: start)
         XCTAssertEqual(names(), [])

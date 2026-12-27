@@ -24,6 +24,13 @@ enum BackupFiles {
             format: "%04d%02d%02d-%02d%02d%02d.json", c.year!, c.month!, c.day!, c.hour!, c.minute!, c.second!)
     }
 
+    /// False when the user has deleted the backup made at `date`.
+    static func exists(at date: Date, in folder: URL) -> Bool {
+        let name = filename(at: date)
+        return (try? FileManager.default.contentsOfDirectory(atPath: folder.path))?
+            .contains { backupName($0) == name } ?? false
+    }
+
     /// Writes a new backup, then deletes the oldest ones beyond `keepCount`.
     static func write(_ data: Data, to folder: URL, now: Date) throws {
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)

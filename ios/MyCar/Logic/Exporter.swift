@@ -78,10 +78,4 @@ enum Exporter {
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
         return try encoder.encode(file)
     }
-
-    /// mycar-export-YYYYMMDD.json, dated in the device's timezone like the web app's Tokyo date.
-    static func filename(now: Date = .now) -> String {
-        let c = Calendar.current.dateComponents([.year, .month, .day], from: now)
-        return String(format: "mycar-export-%04d%02d%02d.json", c.year!, c.month!, c.day!)
-    }
 }
