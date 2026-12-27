@@ -14,11 +14,7 @@ cd ios && xcodegen generate
 xcodebuild -project MyCar.xcodeproj -scheme MyCar -destination 'platform=iOS Simulator,name=iPhone 18 Pro' test
 ```
 
-Web 版の `src/lib/maintenance.ts` を変更したら、比較用データを作り直してテストする（リポジトリのルートで実行）。
-
-```bash
-TZ=UTC npx tsx ios/scripts/generate-parity-fixture.ts
-```
+リマインダーの計算は `MyCarTests/Fixtures/reminder-parity.json` の期待値と照合する。この期待値は廃止した Web 版の計算結果から作ったもので、仕様を変えるときは手で更新する。
 
 デバッグビルドは環境変数 `MYCAR_DEMO_JSON=<エクスポートファイルのパス>` を付けて起動すると、メモリ上のデータだけで動く。
 `MYCAR_BACKUP_DIR=<フォルダのパス>` を付けると、自動バックアップを iCloud Drive の代わりにそのフォルダへ保存する。

@@ -1,7 +1,7 @@
 import XCTest
 @testable import MyCar
 
-/// Fixture is generated from the web app by ios/scripts/generate-parity-fixture.ts.
+/// The fixture holds results produced by the retired web app; edit it by hand when the rules change.
 final class ReminderParityTests: XCTestCase {
     struct Case: Decodable {
         struct TypeItem: Decodable { let id: String, vehicleType: String?, km: Int?, months: Int?, isCheckOnly: Bool }
