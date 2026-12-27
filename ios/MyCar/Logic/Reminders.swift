@@ -1,7 +1,7 @@
 import Foundation
 
-/// Port of the web app's src/lib/maintenance.ts. `ReminderParityTests` checks it against
-/// results generated from that file.
+/// Port of the retired web app's reminder logic. `ReminderParityTests` checks it against
+/// results that the web app produced.
 struct Reminder: Identifiable {
     enum Level { case overdue, soon, ok }
 
