@@ -10,6 +10,7 @@ final class AppStore {
     nonisolated static let cloudContainerId = "iCloud.com.kuritayasuo.mycarmaintenance"
 
     let container: ModelContainer
+    let backup: BackupService
     private(set) var lastSync: Date?
     private(set) var syncError: String?
     var saveError: String?
@@ -28,6 +29,12 @@ final class AppStore {
         if environment["MYCAR_INIT_CLOUDKIT_SCHEMA"] != nil { CloudKitSchema.initialize() }
         #endif
         usesCloud = !inMemory
+        var backupFolder: @Sendable () -> URL? = { nil }
+        if !inMemory { backupFolder = BackupService.iCloudDriveFolder }
+        #if DEBUG
+        if let path = environment["MYCAR_BACKUP_DIR"] { backupFolder = { URL(filePath: path) } }
+        #endif
+        backup = BackupService(folder: backupFolder)
 
         do {
             container = try ModelContainer(
@@ -69,6 +76,8 @@ final class AppStore {
             await NotificationService.shared.reschedule(from: context)
         }
     }
+
+    func backUpIfDue() async { await backup.runIfDue(from: container.mainContext) }
 
     /// Records a check-only type as done today at the vehicle's current odometer.
     func recordCheck(typeId: String, for vehicle: Vehicle) {

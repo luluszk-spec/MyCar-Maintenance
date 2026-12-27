@@ -25,6 +25,12 @@ targets:
         UILaunchScreen: {}
         UIBackgroundModes: [remote-notification]
         ITSAppUsesNonExemptEncryption: false
+        # Shows the app's folder in iCloud Drive, where automatic backups are saved.
+        NSUbiquitousContainers:
+          iCloud.com.kuritayasuo.mycarmaintenance:
+            NSUbiquitousContainerIsDocumentScopePublic: true
+            NSUbiquitousContainerName: MyCar
+            NSUbiquitousContainerSupportedFolderLevels: None
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
           - UIInterfaceOrientationLandscapeLeft
@@ -33,8 +39,10 @@ targets:
       path: MyCar/MyCar.entitlements
       properties:
         aps-environment: development
-        com.apple.developer.icloud-services: [CloudKit]
+        com.apple.developer.icloud-services: [CloudKit, CloudDocuments]
         com.apple.developer.icloud-container-identifiers:
+          - iCloud.com.kuritayasuo.mycarmaintenance
+        com.apple.developer.ubiquity-container-identifiers:
           - iCloud.com.kuritayasuo.mycarmaintenance
     settings:
       base:

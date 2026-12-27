@@ -21,6 +21,7 @@ TZ=UTC npx tsx ios/scripts/generate-parity-fixture.ts
 ```
 
 デバッグビルドは環境変数 `MYCAR_DEMO_JSON=<エクスポートファイルのパス>` を付けて起動すると、メモリ上のデータだけで動く。
+`MYCAR_BACKUP_DIR=<フォルダのパス>` を付けると、自動バックアップを iCloud Drive の代わりにそのフォルダへ保存する。
 
 ## TestFlight に配布する前に
 

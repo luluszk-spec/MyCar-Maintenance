@@ -8,6 +8,7 @@ struct SettingsView: View {
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.openURL) private var openURL
     @AppStorage(NotificationService.enabledKey) private var notificationsEnabled = true
+    @AppStorage(BackupService.enabledKey) private var backupEnabled = true
     @Query private var types: [MaintenanceType]
     @State private var accountStatus = "確認中..."
     @State private var notificationsDenied = false
@@ -29,6 +30,20 @@ struct SettingsView: View {
                     Text("データ")
                 } footer: {
                     Text("書き出したファイルは、このアプリの「データを取り込む」で読み込めます。前に取り込んだ車両・整備項目・記録は、ファイルの内容で上書きされます。")
+                }
+
+                Section {
+                    Toggle("自動バックアップ", isOn: $backupEnabled)
+                    LabeledContent("最後のバックアップ") {
+                        if let date = store.backup.lastBackup { Text(date, format: .dateTime.month().day().hour().minute()) } else { Text("-") }
+                    }
+                    if backupEnabled, let error = store.backup.errorMessage {
+                        Text(error).font(.footnote).foregroundStyle(.red)
+                    }
+                } header: {
+                    Text("バックアップ")
+                } footer: {
+                    Text("アプリを開いたとき、前回から\(BackupFiles.intervalDays)日以上たっていて変更があれば、iCloud Driveの「MyCar」フォルダに保存します。新しい\(BackupFiles.keepCount)個を残します。戻すときは「データを取り込む」で選んでください。")
                 }
 
                 Section("iCloud") {
@@ -60,6 +75,7 @@ struct SettingsView: View {
                 notificationsDenied = await NotificationService.shared.authorizationStatus() == .denied
             }
             .onChange(of: notificationsEnabled) { store.refresh() }
+            .onChange(of: backupEnabled) { Task { await store.backUpIfDue() } }
         }
     }
 }

@@ -38,7 +38,7 @@ enum Exporter {
     static func data(from context: ModelContext, now: Date = .now) throws -> Data {
         let types = try context.fetch(FetchDescriptor<MaintenanceType>(sortBy: MaintenanceType.listOrder))
         let vehicles = try context.fetch(FetchDescriptor<Vehicle>(sortBy: [SortDescriptor(\.createdAt)]))
-        let records = try context.fetch(FetchDescriptor<MaintenanceRecord>(sortBy: [SortDescriptor(\.date)]))
+        let records = try context.fetch(FetchDescriptor<MaintenanceRecord>(sortBy: [SortDescriptor(\.date), SortDescriptor(\.stableId)]))
             .filter { $0.vehicle != nil }
 
         let file = File(
