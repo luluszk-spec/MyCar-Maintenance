@@ -38,7 +38,7 @@ enum Exporter {
     static func data(from context: ModelContext, now: Date = .now) throws -> Data {
         let types = try context.fetch(FetchDescriptor<MaintenanceType>(sortBy: MaintenanceType.listOrder))
         let vehicles = try context.fetch(FetchDescriptor<Vehicle>(sortBy: [SortDescriptor(\.createdAt)]))
-        let records = try context.fetch(FetchDescriptor<MaintenanceRecord>(sortBy: [SortDescriptor(\.date)]))
+        let records = try context.fetch(FetchDescriptor<MaintenanceRecord>(sortBy: [SortDescriptor(\.date), SortDescriptor(\.stableId)]))
             .filter { $0.vehicle != nil }
 
         let file = File(
@@ -77,11 +77,5 @@ enum Exporter {
         }
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
         return try encoder.encode(file)
-    }
-
-    /// mycar-export-YYYYMMDD.json, dated in the device's timezone like the web app's Tokyo date.
-    static func filename(now: Date = .now) -> String {
-        let c = Calendar.current.dateComponents([.year, .month, .day], from: now)
-        return String(format: "mycar-export-%04d%02d%02d.json", c.year!, c.month!, c.day!)
     }
 }

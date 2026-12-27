@@ -13,7 +13,9 @@ struct MyCarApp: App {
                 .environment(\.locale, Locale(identifier: "ja_JP"))
                 .modelContainer(store.container)
                 .onChange(of: scenePhase, initial: true) { _, phase in
-                    if phase == .active { store.refresh() }
+                    guard phase == .active else { return }
+                    store.refresh()
+                    Task { await store.backUpIfDue() }
                 }
         }
     }

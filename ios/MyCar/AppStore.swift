@@ -10,7 +10,7 @@ final class AppStore {
     nonisolated static let cloudContainerId = "iCloud.com.kuritayasuo.mycarmaintenance"
 
     let container: ModelContainer
-    private(set) var lastSync: Date?
+    let backup: BackupService
     private(set) var syncError: String?
     var saveError: String?
     /// Shown by RootView: the first import replaces the onboarding screen that started it.
@@ -28,6 +28,12 @@ final class AppStore {
         if environment["MYCAR_INIT_CLOUDKIT_SCHEMA"] != nil { CloudKitSchema.initialize() }
         #endif
         usesCloud = !inMemory
+        var backupFolder: @Sendable () -> URL? = { nil }
+        if !inMemory { backupFolder = { BackupService.iCloudDriveFolder() } }
+        #if DEBUG
+        if let path = environment["MYCAR_BACKUP_DIR"] { backupFolder = { URL(filePath: path) } }
+        #endif
+        backup = BackupService(folder: backupFolder)
 
         do {
             container = try ModelContainer(
@@ -70,6 +76,10 @@ final class AppStore {
         }
     }
 
+    func backUpIfDue() async { await backup.runIfDue(from: container.mainContext) }
+
+    func backUpNow() async -> BackupService.Outcome { await backup.run(from: container.mainContext) }
+
     /// Records a check-only type as done today at the vehicle's current odometer.
     func recordCheck(typeId: String, for vehicle: Vehicle) {
         let context = container.mainContext
@@ -94,18 +104,20 @@ final class AppStore {
         Task { await NotificationService.shared.notifyNow(title: name, messages: messages) }
     }
 
-    func accountStatus() async -> String {
-        guard usesCloud else { return "オフ（テスト用データ）" }
-        do {
-            return switch try await CKContainer(identifier: Self.cloudContainerId).accountStatus() {
-            case .available: "利用できます"
-            case .noAccount: "iCloudにサインインしていません"
-            case .restricted: "制限されています"
-            case .temporarilyUnavailable: "一時的に利用できません"
-            default: "確認できません"
-            }
-        } catch {
-            return "確認できません"
+    /// Why iCloud cannot sync, or nil when the account is fine.
+    func accountProblem() async -> String? {
+        guard usesCloud else { return nil }
+        let status = try? await CKContainer(identifier: Self.cloudContainerId).accountStatus()
+        return Self.accountProblem(for: status ?? .couldNotDetermine)
+    }
+
+    nonisolated static func accountProblem(for status: CKAccountStatus) -> String? {
+        switch status {
+        case .available: nil
+        case .noAccount: "iCloudにサインインしていないため、同期されていません。iPhoneの設定でサインインしてください。"
+        case .restricted: "この端末ではiCloudの利用が制限されているため、同期されていません。"
+        case .temporarilyUnavailable: "iCloudを一時的に利用できないため、同期が止まっています。iPhoneの設定でサインインの状態を確認してください。"
+        default: "iCloudの状態を確認できませんでした。"
         }
     }
 
@@ -114,14 +126,12 @@ final class AppStore {
             forName: NSPersistentCloudKitContainer.eventChangedNotification, object: nil, queue: .main
         ) { [weak self] notification in
             guard let event = notification.userInfo?[NSPersistentCloudKitContainer.eventNotificationUserInfoKey]
-                as? NSPersistentCloudKitContainer.Event, let endDate = event.endDate else { return }
+                as? NSPersistentCloudKitContainer.Event, event.endDate != nil else { return }
             let (type, succeeded, message) = (event.type, event.succeeded, event.error?.localizedDescription)
             MainActor.assumeIsolated {
                 guard let self else { return }
                 self.syncError = succeeded ? nil : message
-                guard succeeded, type != .setup else { return }
-                self.lastSync = endDate
-                if type == .import { self.refresh() }
+                if succeeded, type == .import { self.refresh() }
             }
         }
     }

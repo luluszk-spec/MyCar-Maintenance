@@ -8,8 +8,9 @@ struct SettingsView: View {
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.openURL) private var openURL
     @AppStorage(NotificationService.enabledKey) private var notificationsEnabled = true
+    @AppStorage(BackupService.enabledKey) private var backupEnabled = true
     @Query private var types: [MaintenanceType]
-    @State private var accountStatus = "確認中..."
+    @State private var accountProblem: String?
     @State private var notificationsDenied = false
 
     var body: some View {
@@ -17,7 +18,6 @@ struct SettingsView: View {
             List {
                 Section {
                     ImportButton(title: "データを取り込む")
-                    ExportButton()
                     if types.isEmpty {
                         Button("既定の整備項目を追加", systemImage: "sparkles") {
                             do { try DefaultMaintenanceTypes.insert(into: store.container.mainContext) } catch {
@@ -28,17 +28,28 @@ struct SettingsView: View {
                 } header: {
                     Text("データ")
                 } footer: {
-                    Text("書き出したファイルは、このアプリの「データを取り込む」で読み込めます。前に取り込んだ車両・整備項目・記録は、ファイルの内容で上書きされます。")
+                    Text("バックアップやWeb版のファイルを読み込みます。前に取り込んだ車両・整備項目・記録は、ファイルの内容で上書きされます。")
                 }
 
-                Section("iCloud") {
-                    LabeledContent("状態", value: accountStatus)
-                    LabeledContent("最後の同期") {
-                        if let date = store.lastSync { Text(date, format: .dateTime.month().day().hour().minute()) } else { Text("-") }
+                Section {
+                    Toggle("自動バックアップ", isOn: $backupEnabled)
+                    LabeledContent("最後のバックアップ") {
+                        if let date = store.backup.lastBackup { Text(date, format: .dateTime.month().day().hour().minute()) } else { Text("-") }
                     }
-                    if let error = store.syncError {
-                        Text("同期エラー: \(error)").font(.footnote).foregroundStyle(.red)
+                    if backupEnabled, let error = store.backup.errorMessage {
+                        Text(error).font(.footnote).foregroundStyle(.red)
                     }
+                    BackupButton()
+                } header: {
+                    Text("バックアップ")
+                } footer: {
+                    Text("アプリを開いたとき、前回から\(BackupFiles.intervalDays)日以上たっていて変更があれば、iCloud Driveの「MyCar」フォルダに保存します。新しい\(BackupFiles.keepCount)個を残します。戻すときは「データを取り込む」で選んでください。")
+                }
+
+                // Shown only when sync needs attention: the app works without it, so nothing else would tell the user.
+                // An account problem also causes a sync error, so show only the cause.
+                if let problem = accountProblem ?? store.syncError.map({ "同期エラー: \($0)" }) {
+                    Section("iCloud") { Text(problem).font(.footnote).foregroundStyle(.red) }
                 }
 
                 Section {
@@ -56,10 +67,11 @@ struct SettingsView: View {
             }
             .navigationTitle("設定")
             .task(id: scenePhase) {
-                accountStatus = await store.accountStatus()
+                accountProblem = await store.accountProblem()
                 notificationsDenied = await NotificationService.shared.authorizationStatus() == .denied
             }
             .onChange(of: notificationsEnabled) { store.refresh() }
+            .onChange(of: backupEnabled) { Task { await store.backUpIfDue() } }
         }
     }
 }
@@ -98,7 +110,7 @@ struct ImportButton: View {
                 }
                 Button("キャンセル", role: .cancel) {}
             } message: { file in
-                let owner = file.user.email.isEmpty ? "アプリから書き出したデータ" : "\(file.user.name ?? file.user.email) さんのデータ"
+                let owner = file.user.email.isEmpty ? "アプリのバックアップ" : "\(file.user.name ?? file.user.email) さんのデータ"
                 Text("\(owner)\n車両\(file.summary.vehicleCount)台・整備記録\(file.summary.recordCount)件")
             }
             .alert("取り込めませんでした", isPresented: .init(
@@ -107,38 +119,36 @@ struct ImportButton: View {
     }
 }
 
-/// Saves every vehicle, type and record to a JSON file the user picks a place for.
-struct ExportButton: View {
+/// Saves a backup right away and reports the result.
+struct BackupButton: View {
     @Environment(AppStore.self) private var store
-    @State private var document: JSONFile?
-    @State private var errorMessage: String?
+    @State private var isRunning = false
+    @State private var message: String?
 
     var body: some View {
-        Button("データを書き出す", systemImage: "square.and.arrow.up") {
-            do { document = JSONFile(data: try Exporter.data(from: store.container.mainContext)) } catch {
-                errorMessage = error.localizedDescription
+        Button {
+            isRunning = true
+            Task {
+                message = switch await store.backUpNow() {
+                case .saved: "iCloud Driveの「MyCar」フォルダに保存しました。"
+                case .unchanged: "前回のバックアップから変更がないため、新しく保存していません。"
+                case .empty: "車両がまだないため、保存していません。"
+                case .busy: "バックアップの途中です。少し待ってからもう一度お試しください。"
+                case .failed(let reason): "バックアップできませんでした。\n\(reason)"
+                }
+                isRunning = false
+            }
+        } label: {
+            HStack {
+                Label("今すぐバックアップ", systemImage: "icloud.and.arrow.up")
+                if isRunning { Spacer(); ProgressView() }
             }
         }
-        .fileExporter(
-            isPresented: .init(get: { document != nil }, set: { if !$0 { document = nil } }),
-            document: document, contentType: .json, defaultFilename: Exporter.filename()
-        ) { result in
-            if case .failure(let error) = result { errorMessage = error.localizedDescription }
-        }
-        .alert("書き出せませんでした", isPresented: .init(
-            get: { errorMessage != nil }, set: { if !$0 { errorMessage = nil } })
-        ) {} message: { Text(errorMessage ?? "") }
+        .disabled(isRunning)
+        .alert("バックアップ", isPresented: .init(
+            get: { message != nil }, set: { if !$0 { message = nil } })
+        ) {} message: { Text(message ?? "") }
     }
-}
-
-struct JSONFile: FileDocument {
-    static let readableContentTypes: [UTType] = [.json]
-    let data: Data
-
-    init(data: Data) { self.data = data }
-    init(configuration: ReadConfiguration) throws { data = configuration.file.regularFileContents ?? Data() }
-
-    func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper { FileWrapper(regularFileWithContents: data) }
 }
 
 struct ImportResultView: View {
