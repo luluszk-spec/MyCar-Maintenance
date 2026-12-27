@@ -10,7 +10,7 @@ struct SettingsView: View {
     @AppStorage(NotificationService.enabledKey) private var notificationsEnabled = true
     @AppStorage(BackupService.enabledKey) private var backupEnabled = true
     @Query private var types: [MaintenanceType]
-    @State private var accountStatus = "確認中..."
+    @State private var accountProblem: String?
     @State private var notificationsDenied = false
 
     var body: some View {
@@ -46,14 +46,10 @@ struct SettingsView: View {
                     Text("アプリを開いたとき、前回から\(BackupFiles.intervalDays)日以上たっていて変更があれば、iCloud Driveの「MyCar」フォルダに保存します。新しい\(BackupFiles.keepCount)個を残します。戻すときは「データを取り込む」で選んでください。")
                 }
 
-                Section("iCloud") {
-                    LabeledContent("状態", value: accountStatus)
-                    LabeledContent("最後の同期") {
-                        if let date = store.lastSync { Text(date, format: .dateTime.month().day().hour().minute()) } else { Text("-") }
-                    }
-                    if let error = store.syncError {
-                        Text("同期エラー: \(error)").font(.footnote).foregroundStyle(.red)
-                    }
+                // Shown only when sync needs attention: the app works without it, so nothing else would tell the user.
+                // An account problem also causes a sync error, so show only the cause.
+                if let problem = accountProblem ?? store.syncError.map({ "同期エラー: \($0)" }) {
+                    Section("iCloud") { Text(problem).font(.footnote).foregroundStyle(.red) }
                 }
 
                 Section {
@@ -71,7 +67,7 @@ struct SettingsView: View {
             }
             .navigationTitle("設定")
             .task(id: scenePhase) {
-                accountStatus = await store.accountStatus()
+                accountProblem = await store.accountProblem()
                 notificationsDenied = await NotificationService.shared.authorizationStatus() == .denied
             }
             .onChange(of: notificationsEnabled) { store.refresh() }
